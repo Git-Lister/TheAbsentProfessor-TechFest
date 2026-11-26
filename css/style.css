@@ -1183,7 +1183,8 @@ body.high-contrast #lockboxContainer .unlocked-celebration .message.success {
 .puzzle2-poem, .puzzle3-email-header, .puzzle2-container,
 .lockbox-grid-section p, #storySlidesContainer, .help-title, .help-content p,
 .game-container, .team-entry-card, .uni-header, .team-info, header h1,
-.story-main, .story-slide, .game-title-hero, .game-subtitle {
+.story-main, .story-slide, .game-title-hero, .game-subtitle,
+.modal-content {
     user-select: text !important;
     -webkit-user-select: text !important;
     cursor: text;
