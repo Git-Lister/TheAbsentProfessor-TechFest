@@ -1338,4 +1338,8 @@ button, .puzzle-card, .puzzle1-cell, .puzzle1-grid,
     .sprite-icon { animation-duration: 5s; }
     .puzzle2-container { max-height: none; overflow: visible; }
     .puzzle3-email-wrap { max-height: none !important; overflow: visible !important; }
+    .story-overlay, .puzzle-card, .modal-overlay, .help-overlay, .global-help, .global-a11y {
+        backdrop-filter: blur(1px) !important;
+        -webkit-backdrop-filter: blur(1px) !important;
+    }
 }

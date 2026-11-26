@@ -59,9 +59,21 @@ function renderPuzzle1(container, onSolve) {
     let glowTarget = null;
     let backgroundImage = new Image();
     let imageLoaded = false;
+    let bgCanvas = document.createElement('canvas');
+    bgCanvas.width = W; bgCanvas.height = H;
+    let bgCtx = bgCanvas.getContext('2d');
+    let bgReady = false;
+    let rafId = null;
 
     backgroundImage.src = 'images/puzzle4/library.jpg';
-    backgroundImage.onload = () => { imageLoaded = true; draw(); };
+    backgroundImage.onload = () => {
+        if (backgroundImage.naturalWidth > 0) {
+            bgCtx.drawImage(backgroundImage, 0, 0, W, H);
+            bgReady = true;
+        }
+        imageLoaded = true;
+        draw();
+    };
     backgroundImage.onerror = () => { console.warn('Library image missing – using fallback'); imageLoaded = true; draw(); };
 
     function updateRailAndCheckCompletion() {
@@ -104,9 +116,9 @@ function renderPuzzle1(container, onSolve) {
     function draw() {
         if (!ctx) return;
         ctx.clearRect(0, 0, W, H);
-        if (imageLoaded && backgroundImage.complete && backgroundImage.naturalWidth > 0) {
-            ctx.drawImage(backgroundImage, 0, 0, W, H);
-        } else {
+        if (bgReady) {
+            ctx.drawImage(bgCanvas, 0, 0);
+        } else if (imageLoaded) {
             ctx.fillStyle = '#4a5b6e';
             ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#ffecb3';
@@ -218,7 +230,9 @@ function renderPuzzle1(container, onSolve) {
         const clientY = (e.touches ? e.touches[0].clientY : e.clientY);
         torchCursor.style.left = clientX + 'px';
         torchCursor.style.top = clientY + 'px';
-        draw();
+        if (rafId === null) {
+            rafId = requestAnimationFrame(() => { rafId = null; draw(); });
+        }
     }
 
     function onEnter() { mouseInside = true; torchCursor.style.display = 'block'; canvas.style.cursor = 'none'; draw(); }
@@ -307,6 +321,8 @@ function renderPuzzle2(container, onSolve) {
         const img = document.createElement('img');
         img.src = `images/puzzle1/${i}.jpg`;
         img.alt = `Grid cell ${i}`;
+        img.loading = 'lazy';
+        img.decoding = 'async';
         
         // Add a subtle number overlay
         const numberOverlay = document.createElement('div');
