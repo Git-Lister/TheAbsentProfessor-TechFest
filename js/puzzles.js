@@ -653,8 +653,8 @@ function renderPuzzle4(container, onSolve) {
             <!-- Email 1: Alex to Professor -->
             <div style="border: 1px solid #ccc; border-radius: 8px; margin-bottom: 20px; background: #fff;">
                 <div class="puzzle3-email-header" style="padding: 12px 16px; border-bottom: 1px solid #ccc; background: #e8e8e8; border-radius: 8px 8px 0 0; color: #111;">
-                    <span style="font-weight: bold; color: #004c6e;">From:</span> Alex Wheeler<br>
-                    <span style="font-weight: bold; color: #004c6e;">To:</span> Professor Al Beback<br>
+                    <span style="font-weight: bold; color: #004c6e;">From:</span> Alex Wheeler &lt;library@mmu.ac.uk&gt;<br>
+                    <span style="font-weight: bold; color: #004c6e;">To:</span> Professor Al Beback &lt;a.beback@mmu.ac.uk&gt;<br>
                     <span style="font-weight: bold; color: #004c6e;">Subject:</span> Recommended Resource for Student Study Skills
                 </div>
                 <div style="padding: 16px; color: #222; line-height: 1.5;">
@@ -668,8 +668,8 @@ function renderPuzzle4(container, onSolve) {
             <!-- Email 2: Professor to Alex -->
             <div style="border: 1px solid #ccc; border-radius: 8px; margin-bottom: 20px; background: #fff;">
                 <div class="puzzle3-email-header" style="padding: 12px 16px; border-bottom: 1px solid #ccc; background: #e8e8e8; border-radius: 8px 8px 0 0; color: #111;">
-                    <span style="font-weight: bold; color: #004c6e;">From:</span> Professor Al Beback<br>
-                    <span style="font-weight: bold; color: #004c6e;">To:</span> Alex Wheeler<br>
+                    <span style="font-weight: bold; color: #004c6e;">From:</span> Professor Al Beback &lt;a.beback@mmu.ac.uk&gt;<br>
+                    <span style="font-weight: bold; color: #004c6e;">To:</span> Alex Wheeler &lt;library@mmu.ac.uk&gt;<br>
                     <span style="font-weight: bold; color: #004c6e;">Subject:</span> RE: Recommended Resource for Student Study Skills
                 </div>
                 <div style="padding: 16px; color: #222; line-height: 1.5;">
