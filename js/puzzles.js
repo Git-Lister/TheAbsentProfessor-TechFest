@@ -684,7 +684,7 @@ function renderPuzzle4(container, onSolve) {
     `;
 
     container.innerHTML = `
-        <div style="max-height: 70vh; overflow-y: auto; padding: 10px;">
+        <div class="puzzle3-email-wrap" style="max-height: 70vh; overflow-y: auto; padding: 10px;">
             <!-- Reordered to match Instruction -> Quote consistency -->
             <p style="margin-bottom: 5px; font-weight: bold; color: var(--text-secondary);">📅 The clue you seek is within the emails.</p>
             <p style="font-style: italic; color: var(--text-secondary); margin-bottom: 20px;">“...however, I noticed you didn't include the year of publication.”</p>

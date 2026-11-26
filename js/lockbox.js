@@ -62,7 +62,7 @@ function renderLockboxUI(container, gridData, targetCode) {
         <div class="lockbox-grid-section">
             <h4 style="margin-bottom: 10px;">Prof's Lockbox</h4>
             ${riddleHTML}
-            <table class="puzzle-grid" style="width:100%; margin-bottom: 20px;">
+            <div class="lockbox-table-wrap"><table class="puzzle-grid" style="width:100%; margin-bottom: 20px;">
                     <thead>
                         <tr>
                             <th>Puzzle</th>
@@ -86,7 +86,7 @@ function renderLockboxUI(container, gridData, targetCode) {
                         </tr>
                     `).join('')}
                 </tbody>
-            </table>
+            </table></div>
             <p class="column-hint" style="font-size:0.9rem; text-align:center;">Which column holds the key? Look for the pattern…</p>
         </div>
         <div class="safe-dials">
