@@ -1219,6 +1219,55 @@ button, .puzzle-card, .puzzle1-cell, .puzzle1-grid,
     cursor: default;
 }
 
+/* ---------- TOUCH TARGETS (min 44x44) ---------- */
+.dial-up, .dial-down {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 8px 12px !important;
+}
+.global-help, .global-a11y {
+    min-width: 44px !important;
+    min-height: 44px !important;
+}
+.reset-btn, .puzzle1-reset, [id$="ResetBtn"] {
+    min-height: 44px !important;
+    padding: 10px 16px !important;
+}
+[id$="HintBtn"] {
+    min-height: 44px !important;
+    padding: 8px 16px !important;
+}
+.claim-code-btn {
+    min-height: 44px !important;
+}
+#checkCombinationBtn {
+    min-height: 44px !important;
+}
+.puzzle1-check-btn {
+    min-height: 44px !important;
+    padding: 10px 16px !important;
+}
+#submitYearBtn, #puzzle5SubmitBtn {
+    min-height: 44px !important;
+    padding: 0 16px !important;
+}
+#yearInput, #puzzle5Input {
+    min-height: 44px !important;
+    height: 44px !important;
+}
+.close-modal, .close-help {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+.puzzle2-poem .highlight {
+    min-height: 44px !important;
+    padding: 6px 8px !important;
+    line-height: 1.6 !important;
+}
+
 /* ---------- RESPONSIVE (MOBILE) ---------- */
 @media (max-width: 600px) {
     .puzzles-grid { grid-template-columns: 1fr; }

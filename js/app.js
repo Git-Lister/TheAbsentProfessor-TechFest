@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const modalContent = document.getElementById('modalContent');
         if (!modalOverlay || !modalContent) return;
 
-        modalContent.innerHTML = '<span class="close-modal">&times;</span><div id="puzzleDynamicContent"></div>';
+        modalContent.innerHTML = '<button class="close-modal" aria-label="Close puzzle">&times;</button><div id="puzzleDynamicContent"></div>';
         const dynamicDiv = modalContent.querySelector('#puzzleDynamicContent');
         const closeSpan = modalContent.querySelector('.close-modal');
         closeSpan.onclick = () => { modalOverlay.style.display = 'none'; };
