@@ -914,6 +914,11 @@ details[open].danger-zone summary::after {
     display: block;
 }
 
+@keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
 @keyframes fadeInSlide {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
@@ -1167,6 +1172,17 @@ body.high-contrast #lockboxContainer .unlocked-celebration .message.success {
     background: #d4edda !important;
     color: #155724 !important;
     border: 2px solid #155724 !important;
+}
+
+/* ---------- REDUCED MOTION ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .sprite-icon { animation: none !important; }
 }
 
 /* ---------- CLOSE "X" BUTTONS (REGULAR TEXT) ---------- */

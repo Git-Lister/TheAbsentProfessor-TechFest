@@ -177,7 +177,8 @@ function renderLockboxUI(container, gridData, targetCode) {
 
 function renderUnlockedState(container) {
     // Original confetti (keep as is, it works)
-const confettiFn = typeof confetti === 'function' ? confetti : (typeof canvasConfetti === 'function' ? canvasConfetti : null);
+const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const confettiFn = (!prefersReducedMotion && typeof confetti === 'function') ? confetti : (!prefersReducedMotion && typeof canvasConfetti === 'function' ? canvasConfetti : null);
 if (confettiFn) {
     confettiFn({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
     confettiFn({ particleCount: 100, spread: 100, origin: { y: 0.6, x: 0.2 }, startVelocity: 15 });

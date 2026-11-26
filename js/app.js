@@ -2,7 +2,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadConfig();
 
     // --- TYPEWRITER ENGINE (Restores the intro) ---
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function typeHTML(element, htmlString, speed = 18) {
+        if (prefersReducedMotion) {
+            element.innerHTML = htmlString;
+            element.dataset.isTypingComplete = 'true';
+            return;
+        }
         const tokens = htmlString.match(/(<[^>]+>)|([^<]+)/g);
         let currentTokenIndex = 0;
         let charIndex = 0;
