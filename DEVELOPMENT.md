@@ -28,5 +28,16 @@ Every prompt is scoped, states files to read and not touch, states acceptance ch
 - Completion copy exact.
 - Commit message conventional.
 
+## Prompt archive
+Each tranche archives its directive and actual-output summary under
+`prompts/tranche-NN/`. The archive is in scope and is committed with the tranche.
+
+## Timekeeping
+Completion time is measured from the player's start (`startTime`) and frozen
+at unlock (`completedAt` / `finalElapsedSeconds`). Re-rendering a completed
+game must show the frozen time, not time since start. If no start time exists,
+show `0m 0s` rather than hiding the line.
+
 ## Out of scope for now
-ADRs, prompt archive, session logs, automated tests, dependency management, release policy. Revisit only if the project grows beyond a static site.
+ADRs, session logs, automated tests, dependency management, release policy.
+Revisit only if the project grows beyond a static site.

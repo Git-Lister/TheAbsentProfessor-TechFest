@@ -9,7 +9,8 @@ function loadState() {
         teamName: '',
         puzzleAnswers: ['', '', '', '', ''],
         lockboxUnlocked: false,
-        startTime: null
+        startTime: null,
+        completedAt: null
     };
 }
 
@@ -47,7 +48,16 @@ function getTeamName() {
 function setLockboxUnlocked(unlocked) {
     const state = loadState();
     state.lockboxUnlocked = unlocked;
+    if (unlocked) {
+        if (!state.completedAt) state.completedAt = Date.now();
+    } else {
+        state.completedAt = null;
+    }
     saveState(state);
+}
+
+function getCompletedAt() {
+    return loadState().completedAt;
 }
 
 function isLockboxUnlocked() {
@@ -73,7 +83,8 @@ function getStartTime() {
 function getElapsedTime() {
     const start = getStartTime();
     if (!start) return null;
-    const elapsed = Date.now() - start;
+    const end = getCompletedAt() || Date.now();
+    const elapsed = end - start;
     const seconds = Math.floor(elapsed / 1000);
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
