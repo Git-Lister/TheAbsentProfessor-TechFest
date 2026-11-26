@@ -1,0 +1,1252 @@
+/* ============================================================
+   CSS CUSTOM PROPERTIES – 90s Adventure / Crystal Rainforest
+   ============================================================ */
+:root {
+    --jungle-bg: url('../images/jungle-bg.jpg');
+    --bg-overlay: rgba(10, 30, 25, 0.8);
+    --card-bg: rgba(22, 36, 32, 0.94);
+    --card-border: #b8a35c;
+    --text-primary: #fcf3d4;
+    --text-secondary: #c9d1b6;
+    --accent-gold: #d4af37;
+    --accent-green: #6aab6a;
+    --button-primary: #3c6e47;
+    --input-bg: #2c3e35;
+    --col3-highlight-bg: #2d5a3a;
+    --lockbox-outer-bg: url('../images/lockbox-outer.jpg');
+    --lockbox-inner-bg: url('../images/lockbox-inner.jpg');
+}
+
+/* ---------- RESET & BASE ---------- */
+* {
+    box-sizing: border-box;
+    user-select: none;
+}
+
+body {
+    font-family: 'Segoe UI', 'Courier New', monospace;
+    background: #0a1f1a;
+    color: var(--text-primary);
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: var(--jungle-bg);
+    background-size: cover;
+    background-position: center;
+    opacity: 0.9;
+    z-index: -2;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--bg-overlay);
+    z-index: -1;
+}
+
+.game-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* ---------- HEADER & TEAM INFO ---------- */
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+h1 {
+    font-size: 2rem;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.6);
+}
+
+.team-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-bg);
+    padding: 10px 20px;
+    border-radius: 50px;
+    margin-bottom: 20px;
+    color: var(--text-primary);
+    border: 1px solid var(--card-border);
+}
+
+.reset-btn {
+    background: #8b3a3a;
+    color: white;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 30px;
+    cursor: pointer;
+}
+
+/* ---------- TEAM ENTRY SCREEN ---------- */
+.team-entry-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;   /* Changed from center to flex-start */
+    z-index: 2000;
+    overflow-y: auto;          /* Changed from hidden to auto */
+    padding: 20px;             /* Added padding so it never touches edges */
+}
+
+.uni-header {
+    position: absolute;
+    top: 20px; left: 0; right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 30px;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.uni-name {
+    display: none;
+}
+
+.uni-logo {
+    height: 120px;
+    max-width: 120px;
+    width: auto;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 4px;
+    object-fit: contain;
+}
+
+.team-entry-card {
+    position: relative;
+    z-index: 2;
+    background: var(--card-bg);
+    border-radius: 40px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 20px 30px rgba(0,0,0,0.5);
+    max-width: 450px;
+    width: 90%;
+    border: 1px solid var(--card-border);
+    /* Use margin to center vertically when there's space, and allow scroll when not */
+    margin: 160px auto 20px;  /* Top margin clears logo, bottom margin allows scroll */
+}
+
+.game-title-hero {
+    font-size: 3.5rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    margin: 0 0 10px;
+    color: white;
+}
+
+.game-subtitle {
+    font-size: 1.5rem;
+    font-weight: normal;
+    font-style: italic;
+    margin-bottom: 20px;
+    color: var(--text-secondary);
+}
+
+.entry-instruction {
+    margin: 20px 0 10px;
+    color: var(--text-primary);
+}
+
+.team-entry-card input {
+    padding: 10px;
+    font-size: 1.2rem;
+    border-radius: 30px;
+    border: none;
+    width: 80%;
+    margin: 20px 0;
+    text-align: center;
+}
+
+.team-entry-card button {
+    background: var(--button-primary);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1.2rem;
+    border-radius: 30px;
+    cursor: pointer;
+}
+
+/* ---------- STORY MODAL ---------- */
+.story-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+}
+
+.story-card {
+    background: var(--card-bg);
+    border-radius: 40px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 30px;
+    box-shadow: 0 20px 35px rgba(0,0,0,0.5);
+    border: 1px solid var(--card-border);
+    font-family: 'Segoe UI', 'Georgia', serif;
+    color: var(--text-primary);
+}
+
+.story-card h2 {
+    text-align: center;
+    margin-top: 0;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--card-border);
+    display: inline-block;
+    width: 100%;
+}
+
+.story-card-with-image {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.professor-portrait {
+    flex-shrink: 0;
+    width: 120px;
+    height: 200px;
+    background-image: url('../images/professor-portrait.jpg');
+    background-size: cover;
+    background-position: top center;
+    background-repeat: no-repeat;
+    border-radius: 15px;
+    border: 3px solid var(--card-border);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.story-main {
+    flex: 1;
+}
+
+.story-content {
+    margin: 20px 0;
+    line-height: 1.6;
+    font-size: 1rem;
+}
+
+.story-content hr {
+    border-color: var(--card-border);
+    margin: 20px 0;
+}
+
+.story-card button {
+    display: block;
+    width: 80%;
+    margin: 10px auto 0;
+    background: var(--button-primary);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    font-size: 1.2rem;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.story-card button:hover {
+    background: var(--col3-highlight-bg);
+    transform: scale(1.02);
+}
+
+/* ---------- PUZZLE CARDS (BASE) ---------- */
+.puzzle-card {
+    background: rgba(22, 36, 32, 0.6);
+    backdrop-filter: blur(2px);
+    border-radius: 20px;
+    padding: 20px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+    text-align: center;
+    border: 1px solid var(--card-border);
+}
+
+.puzzle-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+    background: rgba(22, 36, 32, 0.95);
+}
+
+.puzzle-card h3 {
+    margin-top: 0;
+    color: var(--text-primary);
+}
+
+.puzzle-card .digit {
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 10px 0;
+    color: #6ef0b0;
+}
+
+.puzzle-card .status {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+/* ---------- PUZZLE 1: OPEN ALL HOURS (Torch) ---------- */
+#puzzle4Canvas {
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    display: block;
+    margin: 0 auto;
+}
+
+.puzzle4-canvas {
+    position: relative;
+    cursor: none;
+    background: #1a1f2c;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.torch-cursor {
+    position: fixed;
+    pointer-events: none;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,200,0.6) 0%, rgba(255,255,200,0) 70%);
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    mix-blend-mode: screen;
+}
+
+.found-rail {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px;
+    margin: 12px auto 0;
+    min-height: 50px;
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 30px;
+    max-width: 300px;
+    transition: all 0.3s;
+}
+
+.caught-number {
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: var(--accent-gold);
+    text-shadow: 0 0 12px rgba(212, 175, 55, 0.5);
+    background: rgba(0, 0, 0, 0.4);
+    padding: 0 10px;
+    border-radius: 12px;
+    border: 2px solid #00C1D3;
+    box-shadow: 0 0 8px rgba(0, 193, 211, 0.3);
+    animation: popIn 0.2s ease-out;
+}
+
+@keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    80% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* ---------- PUZZLE 2: CHECK IT, RETURN IT, LAPTOP LOCKER IT! (Image Grid) ---------- */
+.puzzle1-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.puzzle1-cell {
+    aspect-ratio: 1 / 1;
+    background: #f5f0e0;
+    border-radius: 12px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.puzzle1-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+}
+
+.puzzle1-cell:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.puzzle1-cell.selected {
+    box-shadow: 0 0 0 3px #ffb347, 0 0 0 6px #ffb34788 !important;
+}
+
+.puzzle1-cell.correct {
+    box-shadow: 0 0 0 3px #4caf50, 0 0 0 6px #81c784 !important;
+}
+
+.puzzle1-cell.wrong-flash {
+    animation: shakeFlash 0.3s ease;
+}
+
+@keyframes shakeFlash {
+    0%   { background: #ffcccc; transform: translateX(0); }
+    25%  { transform: translateX(-4px); }
+    75%  { transform: translateX(4px); }
+    100% { background: #f5f0e0; transform: translateX(0); }
+}
+
+.puzzle1-reset {
+    display: block;
+    margin: 20px auto 0;
+    background: #8b3a3a;
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+}
+
+.puzzle1-status {
+    text-align: center;
+    margin-top: 15px;
+    font-style: italic;
+    color: var(--text-primary);
+}
+
+/* ---------- PUZZLE 3: LIBRARY LAYERS (Poem & Floors) ---------- */
+.puzzle2-container {
+    max-height: 65vh;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.puzzle2-poem .highlight {
+    display: inline-block;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+}
+
+.puzzle2-poem .highlight:active {
+    cursor: grabbing;
+}
+
+.library-cutaway {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 450px;
+    margin: 20px auto;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.floor-block {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 15px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.floor-indicator {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--text-secondary);
+    width: 60px;
+    text-align: left;
+}
+
+.floor-slot {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: bold;
+    border: 2px dashed rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.3);
+    transition: all 0.2s ease;
+}
+
+.floor-slot.filled {
+    border: 2px solid var(--accent-gold);
+    background: rgba(212, 175, 55, 0.15);
+    color: var(--accent-gold);
+    text-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+    animation: floorPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes floorPop {
+    0% { transform: scale(0.5); opacity: 0; }
+    80% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); }
+}
+
+.floor-tag {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    width: 130px;
+    text-align: center;
+}
+
+.floor-tag.silent {
+    background: #163A4D;
+    color: #b2d8e8;
+    border: 1px solid #3a7896;
+}
+
+.floor-tag.collab {
+    background: #2D4A2E;
+    color: #b2e8b2;
+    border: 1px solid #5c9c6a;
+}
+
+.floor-block.filled {
+    border-color: var(--accent-gold);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15);
+}
+
+.floor-block.ground-floor {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.4);
+    margin-top: 4px;
+}
+
+.floor-slot.ground-slot {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-weight: normal;
+    width: auto;
+    padding: 0 15px;
+    cursor: default;
+    border-radius: 12px;
+    box-shadow: none !important;
+}
+
+/* ---------- PUZZLE 4: EMAIL CHAIN ---------- */
+.puzzle3-email-header {
+    background: #e8e8e8 !important;
+    color: #111 !important;
+}
+
+.puzzle3-email-header span {
+    color: #004c6e !important;
+}
+
+#puzzle3AnswerArea {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+#puzzle3AnswerArea > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* ---------- LOCKBOX & GRID ---------- */
+.lockbox-section {
+    background-color: var(--card-bg) !important;
+    background-image: var(--lockbox-outer-bg, none) !important;
+    background-size: cover !important;
+    background-position: center !important;
+    border-radius: 40px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid var(--card-border);
+    position: relative;
+    overflow: hidden;
+}
+
+.lockbox-section .lootbox-container {
+    position: relative;
+    z-index: 1;
+}
+
+.lootbox-container, #lockboxContainer {
+    background-color: transparent !important;
+    background-image: var(--lockbox-inner-bg, none) !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-blend-mode: overlay !important;
+    border-radius: 30px;
+    padding: 20px;
+    max-width: 400px;
+    margin: 0 auto;
+    border: 2px solid var(--card-border);
+    transition: all 0.3s;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 0 15px rgba(0,0,0,0.3);
+}
+
+.lockbox-grid-section, .safe-dials, #lockboxContainer > * {
+    background: transparent !important;
+    backdrop-filter: blur(2px);
+}
+
+.lootbox-container.unlocked {
+    background: var(--button-primary) !important;
+    border-color: var(--accent-gold) !important;
+    box-shadow: 0 0 20px var(--accent-gold) !important;
+}
+
+.col3-highlight {
+    background-color: var(--col3-highlight-bg) !important;
+    border: 2px solid var(--accent-gold) !important;
+    box-shadow: 0 0 5px var(--accent-gold) !important;
+}
+
+.puzzle-grid {
+    width: 100%;
+    background: #0a1a15;
+    border: 1px solid var(--accent-gold);
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.puzzle-grid th, .puzzle-grid td {
+    border: 1px solid var(--accent-gold);
+    padding: 8px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.4);
+    color: var(--text-primary);
+    font-weight: bold;
+}
+
+.puzzle-grid th {
+    background: #1e3a2a;
+}
+
+.message {
+    background: rgba(0,0,0,0.66);
+    border-radius: 30px;
+    padding: 10px;
+    font-size: 0.9rem;
+}
+
+.message.success {
+    background: var(--accent-green);
+    color: white;
+}
+
+/* Safe dials */
+.dials-container {
+    background: rgba(0,0,0,0.3);
+    border-radius: 40px;
+    padding: 15px 10px;
+    margin: 10px 0 !important;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+.dial {
+    background: #2c2a24;
+    border-radius: 20px;
+    padding: 5px;
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.6), 0 2px 4px rgba(255,255,200,0.2);
+    min-width: 45px;
+}
+
+.dial-value {
+    background: #000000aa;
+    border-radius: 15px;
+    font-family: monospace;
+    letter-spacing: 2px;
+    font-size: 1.4rem;
+}
+
+.dial-up, .dial-down {
+    background: #4a3b2c;
+    color: var(--accent-gold);
+    border: 1px solid var(--accent-gold);
+    transition: 0.05s linear;
+}
+
+.dial-up:active, .dial-down:active {
+    transform: scale(0.95);
+}
+
+#checkCombinationBtn {
+    background: linear-gradient(145deg, #5a6b5a, #2a3a2a);
+    border: 1px solid var(--accent-gold);
+    box-shadow: 0 3px 0 #1a2a1a;
+    transition: 0.05s linear;
+}
+
+#checkCombinationBtn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #1a2a1a;
+}
+
+/* ---------- MODALS ---------- */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    position: relative;
+    padding: 60px 20px 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--card-bg);
+    border-radius: 20px;
+    border: 1px solid var(--card-border);
+    color: var(--text-primary);
+}
+
+/* ---------- HELP MODAL ---------- */
+.help-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+}
+
+.help-card {
+    background: var(--card-bg);
+    border-radius: 30px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 60px 25px 25px;
+    border: 2px solid var(--card-border);
+    position: relative;
+    color: var(--text-primary);
+}
+
+.help-header {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.help-portrait {
+    width: 60px;
+    height: 100px;
+    background-image: url('../images/professor-portrait.jpg');
+    background-size: cover;
+    background-position: top center;
+    border-radius: 12px;
+    border: 2px solid var(--card-border);
+}
+
+.help-title h2 {
+    margin: 0;
+    font-size: 1.4rem;
+}
+
+.help-title p {
+    margin: 5px 0 0;
+    font-style: italic;
+}
+
+.help-content {
+    line-height: 1.5;
+}
+
+.puzzle-list {
+    margin: 15px 0;
+    padding-left: 20px;
+}
+
+.puzzle-list li {
+    margin: 8px 0;
+}
+
+.tip-box {
+    background: rgba(0,0,0,0.4);
+    padding: 10px;
+    border-radius: 20px;
+    margin-top: 15px;
+    text-align: center;
+}
+
+/* Collapsible Danger Zone */
+details.danger-zone {
+    border: 2px dashed #8b3a3a;
+    border-radius: 15px;
+    background: rgba(139, 58, 58, 0.1);
+    padding: 15px;
+    margin-top: 30px;
+}
+
+details.danger-zone summary {
+    cursor: pointer;
+    list-style: none; /* Hides default triangle */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #ff6b6b;
+}
+details.danger-zone summary::after {
+    content: '▼'; /* Custom arrow */
+    font-size: 0.8rem;
+    transition: transform 0.2s;
+}
+details[open].danger-zone summary::after {
+    transform: rotate(180deg); /* Flips arrow when open */
+}
+
+/* Keep the red styling only for the actual buttons */
+.danger-zone button { 
+    border: none; 
+}
+
+/* ---------- GLOBAL TOGGLES ---------- */
+.global-help,
+.global-a11y {
+    position: fixed;
+    top: 15px;
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 200, 0.4);
+    border-radius: 30px;
+    padding: 5px 12px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: white;
+    box-shadow: none;
+}
+
+.global-help:hover,
+.global-a11y:hover {
+    background: rgba(0, 0, 0, 0.8);
+    border-color: rgba(255, 255, 200, 0.8);
+    transform: scale(1.1);
+}
+
+.global-help {
+    left: 15px;
+}
+
+.global-a11y {
+    right: 15px;
+}
+
+/* ---------- STORY CUTSCENE ---------- */
+.story-slide {
+    display: none;
+    animation: fadeInSlide 0.35s ease-out forwards;
+}
+
+.story-slide.active-slide {
+    display: block;
+}
+
+@keyframes fadeInSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#storyButtonContainer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#storyContinueBtn,
+#beginGameBtn {
+    background: var(--button-primary);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    font-size: 1.2rem;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#storyContinueBtn:hover,
+#beginGameBtn:hover {
+    background: var(--col3-highlight-bg);
+    transform: scale(1.02);
+}
+
+/* ---------- SOLVED CARD STATE & SPRITE ---------- */
+.puzzle-card.solved {
+    border-color: var(--accent-gold) !important;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+    transform: translateY(-2px);
+    background: rgba(22, 36, 32, 0.8) !important;
+}
+
+.completion-narrative {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 10px;
+    text-align: center;
+    font-weight: 300;
+    min-height: 30px;
+}
+
+.sprite-icon {
+    display: inline-block;
+    animation: spriteOrbit 3s linear infinite;
+    margin-right: 5px;
+}
+
+@keyframes spriteOrbit {
+    0% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(90deg) scale(1.1); }
+    50% { transform: rotate(180deg) scale(1); }
+    75% { transform: rotate(270deg) scale(0.95); }
+    100% { transform: rotate(360deg) scale(1); }
+}
+
+/* ---------- UNIFORM PUZZLE END FACT ---------- */
+.puzzle-end-fact {
+    margin: 20px auto 0;   /* Changed to auto so it centers horizontally */
+    max-width: 500px;       /* Aligns with the main puzzle content width */
+    padding: 12px 15px;
+    background: rgba(0, 0, 0, 0.3);
+    border-left: 4px solid var(--accent-gold);
+    border-radius: 8px;
+    text-align: left;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+/* ---------- HIGH CONTRAST MODE ---------- */
+body.high-contrast {
+    background: #f8f9fa !important;
+    color: #1e2a3a !important;
+}
+
+body.high-contrast .game-container h1,
+body.high-contrast .lockbox-section h2 {
+    color: white !important;
+    text-shadow: none !important;
+}
+
+body.high-contrast .lockbox-section,
+body.high-contrast .lootbox-container,
+body.high-contrast #lockboxContainer {
+    background-image: none !important;
+    background: #ffffff !important;
+}
+
+body.high-contrast h3, body.high-contrast p,
+body.high-contrast span, body.high-contrast div,
+body.high-contrast label, body.high-contrast .story-content,
+body.high-contrast .story-card p, body.high-contrast .story-card h2,
+body.high-contrast .team-info, body.high-contrast #displayTeamName,
+body.high-contrast .team-info span, body.high-contrast .team-info div,
+body.high-contrast .puzzle1-status, body.high-contrast .puzzle2-status,
+body.high-contrast .puzzle4-status, body.high-contrast .puzzle2-slots-container,
+body.high-contrast .puzzle2-slots-container h3 {
+    color: #1e2a3a !important;
+    text-shadow: none !important;
+    background-color: transparent !important;
+}
+
+body.high-contrast .puzzle-card,
+body.high-contrast .modal-content,
+body.high-contrast .story-card,
+body.high-contrast .team-entry-card,
+body.high-contrast .team-info,
+body.high-contrast .lootbox-container,
+body.high-contrast .lockbox-container,
+body.high-contrast .safe-dials,
+body.high-contrast .puzzle2-slots-container {
+    background: #ffffff !important;
+    border: 2px solid #1e2a3a !important;
+    box-shadow: none !important;
+}
+
+body.high-contrast .puzzle-grid,
+body.high-contrast .puzzle-grid th,
+body.high-contrast .puzzle-grid td,
+body.high-contrast .grid-cell {
+    border: 1px solid #1e2a3a !important;
+    background: #ffffff !important;
+    color: #1e2a3a !important;
+}
+
+body.high-contrast .dial-value {
+    background: #ffffff !important;
+    border: 1px solid #1e2a3a !important;
+    color: #1e2a3a !important;
+}
+
+body.high-contrast .dial-up,
+body.high-contrast .dial-down,
+body.high-contrast button,
+body.high-contrast #checkCombinationBtn,
+body.high-contrast .reset-btn,
+body.high-contrast .team-entry-card input,
+body.high-contrast .team-entry-card button {
+    background: #e9ecef !important;
+    border: 2px solid #1e2a3a !important;
+    color: #1e2a3a !important;
+}
+
+body.high-contrast button:hover {
+    background: #ced4da !important;
+}
+
+body.high-contrast .message {
+    background: #e9ecef !important;
+    border: 1px solid #1e2a3a !important;
+    color: #1e2a3a !important;
+}
+
+body.high-contrast .message.success {
+    background: #d4edda !important;
+    color: #155724 !important;
+    border-color: #155724 !important;
+}
+
+body.high-contrast .puzzle2-poem {
+    background: #ffffff !important;
+    border: 2px solid #1e2a3a !important;
+    color: #1e2a3a !important;
+}
+
+body.high-contrast .puzzle2-poem .highlight {
+    background: #e9ecef !important;
+    border: 1px solid #1e2a3a !important;
+    box-shadow: none !important;
+    color: #1e2a3a !important;
+}
+
+body.high-contrast .modal-overlay,
+body.high-contrast .help-overlay {
+    background: rgba(0, 0, 0, 0.85) !important;
+    backdrop-filter: blur(4px) !important;
+}
+
+body.high-contrast .help-card,
+body.high-contrast .help-portrait {
+    background: #ffffff !important;
+    border: 2px solid #1e2a3a !important;
+}
+
+body.high-contrast .help-card,
+body.high-contrast .help-title p,
+body.high-contrast .tip-box,
+body.high-contrast .close-help {
+    color: #1e2a3a !important;
+}
+
+body.high-contrast .tip-box {
+    background: #e9ecef !important;
+}
+
+body.high-contrast .puzzle-grid,
+body.high-contrast .dials-container,
+body.high-contrast .dial,
+body.high-contrast .dial-value,
+body.high-contrast .dial-up,
+body.high-contrast .dial-down,
+body.high-contrast #checkCombinationBtn {
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border-color: #1e2a3a !important;
+    color: #1e2a3a !important;
+}
+
+body.high-contrast .lockbox-section h2,
+body.high-contrast .lockbox-section h4,
+body.high-contrast .lockbox-section p,
+body.high-contrast .lockbox-section .message,
+body.high-contrast .lockbox-section .column-hint,
+body.high-contrast .lockbox-section .dial-value,
+body.high-contrast .lockbox-section .grid-cell,
+body.high-contrast .lockbox-section .puzzle-grid th,
+body.high-contrast .lockbox-section .puzzle-grid td,
+body.high-contrast #lockboxContainer h2,
+body.high-contrast #lockboxContainer h4,
+body.high-contrast #lockboxContainer p,
+body.high-contrast #lockboxContainer .message,
+body.high-contrast #lockboxContainer .column-hint,
+body.high-contrast #lockboxContainer .dial-value,
+body.high-contrast #lockboxContainer .grid-cell,
+body.high-contrast #lockboxContainer .puzzle-grid th,
+body.high-contrast #lockboxContainer .puzzle-grid td {
+    color: #1e2a3a !important;
+}
+
+body.high-contrast #lockboxContainer .unlocked-celebration {
+    background: #ffffff !important;
+    border: 2px solid #1e2a3a !important;
+}
+
+body.high-contrast #lockboxContainer .unlocked-celebration h3,
+body.high-contrast #lockboxContainer .unlocked-celebration p,
+body.high-contrast #lockboxContainer .unlocked-celebration div {
+    color: #1e2a3a !important;
+}
+
+body.high-contrast #lockboxContainer .unlocked-celebration .message.success {
+    background: #d4edda !important;
+    color: #155724 !important;
+    border: 2px solid #155724 !important;
+}
+
+/* ---------- CLOSE "X" BUTTONS (REGULAR TEXT) ---------- */
+.close-modal,
+.close-help {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--text-primary);
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    cursor: pointer;
+    z-index: 10;
+    opacity: 0.8;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+.close-modal:hover,
+.close-help:hover {
+    opacity: 1;
+    transform: scale(1.15);
+}
+
+/* ---------- TEXT SELECTION ---------- */
+.story-content, .help-content, .story-card, .help-card,
+.puzzle2-poem, .puzzle3-email-header, .puzzle2-container,
+.lockbox-grid-section p, #storySlidesContainer, .help-title, .help-content p,
+.game-container, .team-entry-card, .uni-header, .team-info, header h1,
+.story-main, .story-slide, .game-title-hero, .game-subtitle {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    cursor: text;
+}
+
+input {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+}
+
+button, .puzzle-card, .puzzle1-cell, .puzzle1-grid,
+.dial, .dials-container, .lootbox-container, .modal-content,
+.close-help, .close-modal, .claim-code-btn, .puzzle-card .digit,
+#checkCombinationBtn, .reset-btn, #startGameBtn, #beginGameBtn,
+#storyContinueBtn, .lockbox-grid-section, .safe-dials,
+#lockboxContainer, .found-rail, .caught-number, .floor-slot,
+.floor-block, .library-cutaway {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    cursor: default;
+}
+
+/* ---------- RESPONSIVE (MOBILE) ---------- */
+@media (max-width: 600px) {
+    .puzzles-grid { grid-template-columns: 1fr; }
+    .uni-header { top: 10px; padding: 0 15px; }
+    .uni-logo { height: 40px; max-width: 40px; padding: 2px; }
+    /* Pushed down to 120px to clear the top-fixed buttons */
+    .team-entry-card { margin: 120px auto 20px; padding: 25px; }
+
+    h1 { font-size: 1.5rem; }
+    .team-info { flex-direction: column; gap: 10px; padding: 8px 12px; }
+    .reset-btn { padding: 4px 10px; font-size: 0.9rem; }
+    .puzzle1-grid { gap: 10px; }
+
+    .dials-container {
+        gap: 6px !important;
+        flex-wrap: nowrap !important;
+        justify-content: center;
+        padding: 10px 5px !important;
+    }
+    .dial { min-width: 40px !important; padding: 3px !important; }
+    .dial-value { font-size: 1.2rem !important; padding: 0 6px !important; }
+    .dial-up, .dial-down { padding: 2px 6px !important; font-size: 0.7rem !important; min-width: 24px !important; }
+    #checkCombinationBtn { padding: 8px 16px !important; font-size: 0.9rem !important; }
+
+    #puzzle4Canvas { max-width: 95vw; height: auto; }
+    .torch-cursor { width: 100px; height: 100px; }
+    .found-rail { gap: 8px; padding: 6px; min-height: 40px; }
+    .caught-number { font-size: 1.8rem; padding: 0 6px; }
+
+    .floor-indicator { width: 40px; font-size: 0.8rem; }
+    .floor-slot { width: 45px; height: 45px; font-size: 1.5rem; }
+    .floor-tag { width: 100px; font-size: 0.65rem; padding: 4px 8px; }
+
+    /* Tied to the top like desktop, safe because the logo is centered */
+    .global-help, .global-a11y {
+        top: 15px;
+        padding: 3px 10px;
+        font-size: 1rem;
+    }
+    .global-help { left: 10px; }
+    .global-a11y { right: 10px; }
+
+    .sprite-icon { animation-duration: 5s; }
+}

@@ -1,0 +1,60 @@
+{
+  "puzzles": [
+    {
+      "id": 4,
+      "title": "Open All Hours",
+      "expectedAnswer": "247",
+      "clues": {
+        "wrongDigits": {},
+        "fallback": "Day and night, weeklong light. Catch the numbers hiding in plain sight."
+      },
+      "hintTimer": 120,
+      "hintText": "Here you see the Library, but can you find its opening times?"
+    },
+    {
+      "id": 1,
+      "title": "Check it, Return it, Laptop Locker it!",
+      "expectedAnswer": "158",
+      "clues": {
+        "wrongDigits": {},
+        "fallback": "Don't feel Blue, just find what looks the same to you."
+      },
+      "hintTimer": 120,
+      "hintText": "Can't see what you're looking for? Return to the start, then Return twice more."
+    },
+    {
+      "id": 2,
+      "title": "Library Layers",
+      "expectedAnswer": "1423",
+      "clues": {
+        "wrongDigits": {},
+        "fallback": "Where silence dwells and voices blend, the pattern hides around the bend."
+      },
+      "hintTimer": 120,
+      "hintText": "Are you floored? Start where quiet begins, then find its twin; next where chatter starts, then its partner wins."
+    },
+    {
+      "id": 3,
+      "title": "Email Chain",
+      "expectedAnswer": "2022",
+      "clues": {
+        "wrongDigits": {},
+        "fallback": "The recommended book's most recent number – not the page, but the year it came to be."
+      },
+      "hintTimer": 120,
+      "hintText": "Look for the year of publication of the recommended book."
+    },
+    {
+      "id": 5,
+      "title": "Reading List Roadmap",
+      "expectedAnswer": "6471",
+      "clues": {
+        "wrongDigits": {},
+        "fallback": "One of these links holds a secret code. Follow the PDF."
+      },
+      "hintTimer": 120,
+      "hintText": "Check the PDF file carefully. The number is hidden in plain sight."
+    }
+  ],
+  "targetCode": "78227"
+}

@@ -1,0 +1,211 @@
+// lockbox.js – Safe dial mechanism with progressive joke warnings
+
+let lockboxUnlockedFlag = false;
+let wrongAttemptCount = 0;
+
+const WRONG_MESSAGES = [
+    "Incorrect combination, try again.",
+    "STILL incorrect combination.",
+    "Nope, not this one either.",
+    "Are you trying to push my buttons?!",
+    "You've done it! I've run out of ways to tell you you're wrong. I hope you feel proud of yourself!"
+];
+
+function initLockbox() {
+    const container = document.getElementById('lockboxContainer');
+    if (!container) return;
+
+    if (isLockboxUnlocked() || lockboxUnlockedFlag) {
+        renderUnlockedState(container);
+        return;
+    }
+
+    const answers = loadState().puzzleAnswers;
+    const gridData = buildGridFromAnswers(answers);
+    const targetCode = appConfig.targetCode; // "78227"
+    renderLockboxUI(container, gridData, targetCode);
+}
+
+function buildGridFromAnswers(answers) {
+    // IMPORTANT FIX: Answers are stored by (puzzleId - 1) in storage.js.
+    // This array maps the visual display order to the correct storage indices.
+    // Order: Open All Hours (ID4, idx 3), Check it (ID1, idx 0), Library Layers (ID2, idx 1), Email Chain (ID3, idx 2), Reading List (ID5, idx 4)
+    const displayOrderIndices = [3, 0, 1, 2, 4];
+    
+    const maxCols = 4; // Longest answer is 4 digits
+    const grid = [];
+
+    for (let i = 0; i < displayOrderIndices.length; i++) {
+        const answerIndex = displayOrderIndices[i];
+        const answer = answers[answerIndex] || '';
+        const digits = answer.split('');
+        const row = [];
+        for (let j = 0; j < maxCols; j++) {
+            row.push(j < digits.length ? digits[j] : '');
+        }
+        grid.push(row);
+    }
+    return grid;
+}
+
+function renderLockboxUI(container, gridData, targetCode) {
+    // Force the lockbox to have exactly 5 dials
+    const NUM_DIALS = 5; 
+    const targetDigits = targetCode.split('').slice(0, NUM_DIALS);
+    let currentDigits = new Array(NUM_DIALS).fill('0');
+
+    // Riddle instead of direct instruction
+    const riddleHTML = `<p style="font-style: italic; margin: 5px 0 15px;">The Box is Locked, but here's the key – the puzzles are where your answers will be.</p>`;
+
+    // Build HTML with padlock icons as column headers
+    container.innerHTML = `
+        <div class="lockbox-grid-section">
+            <h4 style="margin-bottom: 10px;">Prof's Lockbox</h4>
+            ${riddleHTML}
+            <table class="puzzle-grid" style="width:100%; margin-bottom: 20px;">
+                    <thead>
+                        <tr>
+                            <th>Puzzle</th>
+                            <th>🔒</th>
+                            <th>🔒</th>
+                            <th>🔒</th>
+                            <th>🔒</th>
+                        </tr>
+                    </thead>
+                <tbody>
+                    ${gridData.map((row, rowIdx) => `
+                        <tr>
+                            <td style="border:1px solid #b5926a; padding:8px;">${['Open All Hours', 'Check it, Return it, Laptop Locker it!', 'Library Layers', 'Email Chain', 'Reading List Roadmap'][rowIdx]}</td>
+                            ${row.map((cell, colIdx) => {
+                                // Render 'X' only for Open All Hours and Check it... in the 4th column (colIdx 3)
+                                if ((rowIdx === 0 || rowIdx === 1) && colIdx === 3 && cell === '') {
+                                    return `<td class="grid-cell" data-row="${rowIdx}" data-col="${colIdx}" style="border:1px solid #b5926a; padding:8px; text-align:center;">X</td>`;
+                                }
+                                return `<td class="grid-cell" data-row="${rowIdx}" data-col="${colIdx}" style="border:1px solid #b5926a; padding:8px; text-align:center;">${cell || '▯'}</td>`;
+                            }).join('')}
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+            <p class="column-hint" style="font-size:0.9rem; text-align:center;">Which column holds the key? Look for the pattern…</p>
+        </div>
+        <div class="safe-dials">
+            <h4>🔐 Enter the combination</h4>
+            <div class="dials-container" style="display: flex; justify-content: center; gap: 6px; margin: 15px 0;">
+                ${targetDigits.map((_, idx) => `
+                    <div class="dial" data-idx="${idx}" style="text-align: center;">
+                        <button class="dial-up" data-idx="${idx}" style="background:#3a3228; color:#ffecb3; border:none; border-radius: 30px; padding: 5px 12px; cursor:pointer;">▲</button>
+                        <div class="dial-value" style="font-size: 2rem; font-weight: bold; margin: 5px 0; background:#0f0e0b; padding: 0 15px; border-radius: 20px;">0</div>
+                        <button class="dial-down" data-idx="${idx}" style="background:#3a3228; color:#ffecb3; border:none; border-radius: 30px; padding: 5px 12px; cursor:pointer;">▼</button>
+                    </div>
+                `).join('')}
+            </div>
+            <button id="checkCombinationBtn" style="background: #3c6e47; color: white; border: none; padding: 10px 25px; border-radius: 30px; font-size: 1.2rem; cursor: pointer;">🔓 Check Combination</button>
+            <div id="lockboxMessage" class="message" style="margin-top: 15px;">Set the dials to the safe code and click Check.</div>
+        </div>
+    `;
+
+    // After rendering, highlight column 3 if all puzzles solved
+    if (allAnswersCollected()) {
+        const cells = container.querySelectorAll('.grid-cell');
+        cells.forEach(cell => {
+            const col = parseInt(cell.getAttribute('data-col'));
+            if (col === 2) { // column index 2 = third column
+                cell.classList.add('col3-highlight');
+            }
+        });
+        // Also highlight the column hint
+        const hintPara = container.querySelector('.column-hint');
+        if (hintPara) hintPara.innerHTML = '✨ The third column glows – that is your key! ✨';
+    }
+
+    // Update dial UI
+    function updateDialUI() {
+        for (let i = 0; i < targetDigits.length; i++) {
+            const valueDiv = container.querySelector(`.dial[data-idx="${i}"] .dial-value`);
+            if (valueDiv) valueDiv.textContent = currentDigits[i];
+        }
+    }
+
+    // Attach dial increment/decrement
+    for (let i = 0; i < targetDigits.length; i++) {
+        const upBtn = container.querySelector(`.dial-up[data-idx="${i}"]`);
+        const downBtn = container.querySelector(`.dial-down[data-idx="${i}"]`);
+        if (upBtn) {
+            upBtn.addEventListener('click', () => {
+                let val = parseInt(currentDigits[i], 10);
+                val = (val + 1) % 10;
+                currentDigits[i] = val.toString();
+                updateDialUI();
+            });
+        }
+        if (downBtn) {
+            downBtn.addEventListener('click', () => {
+                let val = parseInt(currentDigits[i], 10);
+                val = (val - 1 + 10) % 10;
+                currentDigits[i] = val.toString();
+                updateDialUI();
+            });
+        }
+    }
+
+    const checkBtn = container.querySelector('#checkCombinationBtn');
+    const msgDiv = container.querySelector('#lockboxMessage');
+
+    checkBtn.addEventListener('click', () => {
+        if (lockboxUnlockedFlag) return;
+
+        const enteredCode = currentDigits.join('');
+        if (enteredCode === targetCode) {
+            lockboxUnlockedFlag = true;
+            setLockboxUnlocked(true);
+            renderUnlockedState(container);
+        } else {
+            const message = WRONG_MESSAGES[wrongAttemptCount % WRONG_MESSAGES.length];
+            msgDiv.innerHTML = `❌ ${message}`;
+            msgDiv.style.background = '#8b3a3a';
+            setTimeout(() => {
+                if (!lockboxUnlockedFlag) {
+                    msgDiv.style.background = '#000000aa';
+                    msgDiv.innerHTML = `Set the dials to the safe code and click Check.`;
+                }
+            }, 2000);
+            wrongAttemptCount++;
+        }
+    });
+}
+
+function renderUnlockedState(container) {
+    // Original confetti (keep as is, it works)
+const confettiFn = typeof confetti === 'function' ? confetti : (typeof canvasConfetti === 'function' ? canvasConfetti : null);
+if (confettiFn) {
+    confettiFn({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+    confettiFn({ particleCount: 100, spread: 100, origin: { y: 0.6, x: 0.2 }, startVelocity: 15 });
+    confettiFn({ particleCount: 100, spread: 100, origin: { y: 0.6, x: 0.8 }, startVelocity: 15 });
+    
+    setTimeout(() => {
+        confettiFn({ particleCount: 200, spread: 80, origin: { y: 0.5 }, colors: ['#d4af37', '#6aab6a'] });
+    }, 300);
+}
+
+    const elapsed = getElapsedTime();
+    const timeString = elapsed ? `${elapsed.minutes}m ${elapsed.seconds}s` : '0m 0s';
+
+    container.innerHTML = `
+        <div class="unlocked-celebration" style="text-align: center; animation: fadeInScale 0.5s ease;">
+            <div style="font-size: 4rem; margin-bottom: 10px;">🎓📜🎉</div>
+            <div class="message success" style="font-size: 1.4rem; padding: 20px;">
+                🔓 Safe Unlocked 🔓
+            </div>
+            <div style="background: #2c241a; border-radius: 30px; padding: 15px; margin: 20px 0;">
+                <h3 style="margin: 0 0 10px 0;">Case Solved</h3>
+                <p>Pat yourself on the back</p>
+            </div>
+            <div style="background: #4a3b2c; border-radius: 30px; padding: 15px;">
+                <p style="font-size: 1.4rem; font-weight: bold; text-align: center; margin-top: 15px;">Great work, detective.</p>
+                <p style="text-align: center; margin-top: 10px;">Your time: ${timeString}</p>
+            </div>
+        </div>
+    `;
+    container.classList.add('unlocked');
+}
