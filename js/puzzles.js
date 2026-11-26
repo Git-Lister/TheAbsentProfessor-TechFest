@@ -55,6 +55,9 @@ function renderPuzzle1(container, onSolve) {
     const hintContainer = document.getElementById('puzzle4HintContainer');
 
     let mouseX = -100, mouseY = -100;
+    let lensX = -100, lensY = -100;
+    const LENS_OFFSET_X = 0;
+    const LENS_OFFSET_Y = -100;
     let mouseInside = false;
     let glowTarget = null;
     let backgroundImage = new Image();
@@ -149,7 +152,7 @@ function renderPuzzle1(container, onSolve) {
             }
             let isGlowing = false;
             if (mouseInside && !n.caught && n.isTarget) {
-                const dx = mouseX - n.x, dy = mouseY - n.y;
+                const dx = lensX - n.x, dy = lensY - n.y;
                 if (Math.hypot(dx, dy) < TORCH_RADIUS) {
                     isGlowing = true;
                     glowTarget = n;
@@ -171,7 +174,7 @@ function renderPuzzle1(container, onSolve) {
         }
         if (mouseInside) {
             ctx.beginPath();
-            ctx.arc(mouseX, mouseY, TORCH_RADIUS, 0, 2 * Math.PI);
+            ctx.arc(lensX, lensY, TORCH_RADIUS, 0, 2 * Math.PI);
             ctx.fillStyle = 'rgba(255,255,200,0.2)';
             ctx.fill();
             ctx.strokeStyle = '#ffecb3';
@@ -225,6 +228,9 @@ function renderPuzzle1(container, onSolve) {
         e.preventDefault();
         const { x, y } = getCanvasCoords(e);
         mouseX = x; mouseY = y;
+        // Offset lens so the finger/cursor (handle) doesn't cover the reveal circle
+        lensX = Math.min(Math.max(TORCH_RADIUS, mouseX + LENS_OFFSET_X), W - TORCH_RADIUS);
+        lensY = Math.min(Math.max(TORCH_RADIUS, mouseY + LENS_OFFSET_Y), H - TORCH_RADIUS);
         const rect = canvas.getBoundingClientRect();
         const clientX = (e.touches ? e.touches[0].clientX : e.clientX);
         const clientY = (e.touches ? e.touches[0].clientY : e.clientY);
@@ -235,8 +241,8 @@ function renderPuzzle1(container, onSolve) {
         }
     }
 
-    function onEnter() { mouseInside = true; torchCursor.style.display = 'block'; canvas.style.cursor = 'none'; draw(); }
-    function onLeave() { mouseInside = false; torchCursor.style.display = 'none'; canvas.style.cursor = 'default'; glowTarget = null; draw(); }
+    function onEnter() { mouseInside = true; lensX = Math.min(Math.max(TORCH_RADIUS, mouseX + LENS_OFFSET_X), W - TORCH_RADIUS); lensY = Math.min(Math.max(TORCH_RADIUS, mouseY + LENS_OFFSET_Y), H - TORCH_RADIUS); torchCursor.style.display = 'block'; canvas.style.cursor = 'none'; draw(); }
+    function onLeave() { mouseInside = false; lensX = -100; lensY = -100; torchCursor.style.display = 'none'; canvas.style.cursor = 'default'; glowTarget = null; draw(); }
 
     function resetGame() {
         if (hintTimeoutId) clearTimeout(hintTimeoutId);
