@@ -37,12 +37,12 @@ function renderPuzzle1(container, onSolve) {
             <p>“Here you see the Library, but can you find its opening times?”</p>
             <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 10px;">💡 <strong>Move your finger or cursor</strong> around the image to reveal hidden numbers. Tap/click to catch them.</p>
             <div style="position: relative; display: inline-block;">
-                <canvas id="puzzle4Canvas" width="${W}" height="${H}" style="border: 2px solid var(--card-border); border-radius: 16px; background: #1a1f2c; cursor: none; touch-action: none;"></canvas>
+                <canvas id="puzzle4Canvas" width="${W}" height="${H}" aria-label="Library image. Move your cursor or finger to reveal hidden numbers; click or tap to catch them." style="border: 2px solid var(--card-border); border-radius: 16px; background: #1a1f2c; cursor: none; touch-action: none;"></canvas>
                 <div id="torchCursor" class="torch-cursor" style="display: none;"></div>
             </div>
             <div id="found-numbers-rail" class="found-rail"></div>
             <button id="puzzle4ResetBtn" style="background: #8b3a3a; color: white; border: none; padding: 8px 16px; border-radius: 30px; margin-top: 10px;">Reset Puzzle</button>
-            <div id="puzzle4Status" style="margin-top: 10px; font-style: italic; min-height: 30px;"></div>
+            <div id="puzzle4Status" style="margin-top: 10px; font-style: italic; min-height: 30px;" role="status" aria-live="polite"></div>
             <div id="puzzle4HintContainer" style="margin-top: 10px;"></div>
         </div>
     `;
@@ -289,7 +289,7 @@ function renderPuzzle2(container, onSolve) {
                 <button id="puzzle1CheckBtn" class="puzzle1-check-btn" style="background: var(--button-primary); color: white; border: none; padding: 8px 16px; border-radius: 30px; cursor: pointer;">Have we found the match?</button>
                 <button id="puzzle1ResetBtn" class="puzzle1-reset">Reset Puzzle</button>
             </div>
-            <div id="puzzle1Status" class="puzzle1-status" style="margin-top: 15px; font-style: italic; min-height: 30px;"></div>
+            <div id="puzzle1Status" class="puzzle1-status" style="margin-top: 15px; font-style: italic; min-height: 30px;" role="status" aria-live="polite"></div>
             <div id="puzzle1HintContainer" style="margin-top: 10px;"></div>
         </div>
     `;
@@ -315,9 +315,18 @@ function renderPuzzle2(container, onSolve) {
         cell.appendChild(img);
         cell.appendChild(numberOverlay);
 
+        cell.setAttribute('role', 'button');
+        cell.setAttribute('tabindex', '0');
+        cell.setAttribute('aria-label', 'Grid cell ' + i);
         cell.addEventListener('click', (e) => {
             e.stopPropagation();
             if (!solved) handleCellClick(i);
+        });
+        cell.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!solved) handleCellClick(i);
+            }
         });
         gridContainer.appendChild(cell);
     }
@@ -501,7 +510,7 @@ function renderPuzzle3(container, onSolve) {
             </div>
 
             <button id="puzzle2ResetBtn" style="background: #8b3a3a; color: white; border: none; padding: 8px 16px; border-radius: 30px; margin-top: 20px;">Reset Puzzle</button>
-            <div id="puzzle2Status" style="margin-top: 15px; font-style: italic; min-height: 30px;"></div>
+            <div id="puzzle2Status" style="margin-top: 15px; font-style: italic; min-height: 30px;" role="status" aria-live="polite"></div>
             <div id="puzzle2HintContainer" style="margin-top: 10px;"></div>
         </div>
     `;
@@ -520,6 +529,9 @@ function renderPuzzle3(container, onSolve) {
         span.style.padding = '0 4px';
         span.style.borderRadius = '12px';
         span.style.transition = '0.1s';
+        span.setAttribute('role', 'button');
+        span.setAttribute('tabindex', '0');
+        span.setAttribute('aria-label', 'Select word ' + (span.getAttribute('data-word') || ''));
     });
 
     function fillSlot(word) {
@@ -630,6 +642,12 @@ function renderPuzzle3(container, onSolve) {
 
     highlights.forEach(span => {
         span.addEventListener('click', handleWordClick);
+        span.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleWordClick(e);
+            }
+        });
     });
 
     resetBtn.addEventListener('click', resetPuzzle);
@@ -696,11 +714,11 @@ function renderPuzzle4(container, onSolve) {
             <!-- FIXED ALIGNMENT WITH FLEXBOX -->
             <div id="puzzle3AnswerArea" style="margin-top: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;">
                 <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px;">
-                    <input type="text" id="yearInput" maxlength="4" pattern="\\d{4}" placeholder="????" style="padding: 0 10px; font-size: 1rem; text-align: center; border-radius: 30px; border: 1px solid #ccc; height: 40px; width: 100px;">
+                    <input type="text" id="yearInput" maxlength="4" pattern="\\d{4}" placeholder="????" aria-label="Publication year" style="padding: 0 10px; font-size: 1rem; text-align: center; border-radius: 30px; border: 1px solid #ccc; height: 40px; width: 100px;">
                     <button id="submitYearBtn" style="background: #3c6e47; color: white; border: none; padding: 0 16px; border-radius: 30px; cursor: pointer; height: 40px;">Submit</button>
                 </div>
                 <p style="font-size: 0.9rem; color: var(--text-secondary); margin: 0;">Enter the date you have found</p>
-                <div id="puzzle3Feedback" style="margin-top: 15px; font-style: italic; min-height: 30px;"></div>
+                <div id="puzzle3Feedback" style="margin-top: 15px; font-style: italic; min-height: 30px;" role="status" aria-live="polite"></div>
             </div>
             <div id="puzzle3HintContainer" style="margin-top: 15px; text-align: center;"></div>
         </div>
@@ -807,11 +825,11 @@ function renderPuzzle5(container, onSolve) {
             
             <div id="puzzle5AnswerArea" style="margin-top: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;">
                 <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px;">
-                    <input type="text" id="puzzle5Input" maxlength="4" pattern="\\d{4}" placeholder="????" style="padding: 0 10px; font-size: 1rem; text-align: center; border-radius: 30px; border: 1px solid #ccc; height: 40px; width: 100px;">
+                    <input type="text" id="puzzle5Input" maxlength="4" pattern="\\d{4}" placeholder="????" aria-label="Four digit code" style="padding: 0 10px; font-size: 1rem; text-align: center; border-radius: 30px; border: 1px solid #ccc; height: 40px; width: 100px;">
                     <button id="puzzle5SubmitBtn" style="background: #3c6e47; color: white; border: none; padding: 0 16px; border-radius: 30px; cursor: pointer; height: 40px;">Submit</button>
                 </div>
                 <p style="font-size: 0.9rem; color: var(--text-secondary); margin: 0;">Enter the 4-digit number you found</p>
-                <div id="puzzle5Feedback" style="margin-top: 15px; font-style: italic; min-height: 30px;"></div>
+                <div id="puzzle5Feedback" style="margin-top: 15px; font-style: italic; min-height: 30px;" role="status" aria-live="polite"></div>
             </div>
             <div id="puzzle5HintContainer" style="margin-top: 15px; text-align: center;"></div>
         </div>

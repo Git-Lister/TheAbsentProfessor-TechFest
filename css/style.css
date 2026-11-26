@@ -686,7 +686,7 @@ h1 {
 }
 
 .message.success {
-    background: var(--accent-green);
+    background: #2e7d32;
     color: white;
 }
 

@@ -193,7 +193,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!puzzle) return;
 
         if (getPuzzleAnswer(puzzleId)) {
-            alert('You have already solved this puzzle!');
+            const modalContent = document.getElementById('modalContent');
+            if (modalContent) {
+                modalContent.innerHTML = '<button class="close-modal" aria-label="Close puzzle">&times;</button><div id="puzzleDynamicContent"><p role="status" style="text-align:center; padding:20px;">You have already solved this puzzle.</p></div>';
+                const closeSpan = modalContent.querySelector('.close-modal');
+                if (closeSpan) closeSpan.onclick = () => { document.getElementById('modalOverlay').style.display = 'none'; };
+                document.getElementById('modalOverlay').style.display = 'flex';
+            }
             return;
         }
 
@@ -204,7 +210,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         modalContent.innerHTML = '<button class="close-modal" aria-label="Close puzzle">&times;</button><div id="puzzleDynamicContent"></div>';
         const dynamicDiv = modalContent.querySelector('#puzzleDynamicContent');
         const closeSpan = modalContent.querySelector('.close-modal');
-        closeSpan.onclick = () => { modalOverlay.style.display = 'none'; };
+        const lastFocus = document.activeElement;
+        closeSpan.onclick = () => { modalOverlay.style.display = 'none'; if (lastFocus && lastFocus.focus) lastFocus.focus(); };
+        modalOverlay.style.display = 'flex';
+        if (closeSpan && closeSpan.focus) closeSpan.focus();
 
         const onSolve = (answerString) => {
             updatePuzzleAnswer(puzzleId, answerString);
@@ -243,7 +252,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             case 5: renderPuzzle5(dynamicDiv, onSolve); break;
             default: dynamicDiv.innerHTML = '<p>Puzzle not found.</p>';
         }
-        modalOverlay.style.display = 'flex';
     }
 
     // High contrast mode
@@ -271,6 +279,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (helpBtn && helpModal && closeHelpBtn) {
         helpBtn.addEventListener('click', () => {
             helpModal.style.display = 'flex';
+            if (closeHelpBtn.focus) closeHelpBtn.focus();
         });
         closeHelpBtn.addEventListener('click', () => {
             helpModal.style.display = 'none';
@@ -279,4 +288,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (e.target === helpModal) helpModal.style.display = 'none';
         });
     }
+
+    // Escape-to-close for modals
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const modalOverlay = document.getElementById('modalOverlay');
+        const storyModal = document.getElementById('storyModal');
+        const helpModalEl = document.getElementById('helpModal');
+        if (modalOverlay && modalOverlay.style.display !== 'none') {
+            modalOverlay.style.display = 'none';
+        } else if (storyModal && storyModal.style.display !== 'none') {
+            // story is a cutscene; do nothing on escape (avoid skipping)
+        } else if (helpModalEl && helpModalEl.style.display !== 'none') {
+            helpModalEl.style.display = 'none';
+        }
+    });
 });

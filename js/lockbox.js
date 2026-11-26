@@ -94,14 +94,14 @@ function renderLockboxUI(container, gridData, targetCode) {
             <div class="dials-container" style="display: flex; justify-content: center; gap: 6px; margin: 15px 0;">
                 ${targetDigits.map((_, idx) => `
                     <div class="dial" data-idx="${idx}" style="text-align: center;">
-                        <button class="dial-up" data-idx="${idx}" style="background:#3a3228; color:#ffecb3; border:none; border-radius: 30px; padding: 5px 12px; cursor:pointer;">▲</button>
+                        <button class="dial-up" data-idx="${idx}" aria-label="Increase digit ${idx + 1}" style="background:#3a3228; color:#ffecb3; border:none; border-radius: 30px; padding: 5px 12px; cursor:pointer;">▲</button>
                         <div class="dial-value" style="font-size: 2rem; font-weight: bold; margin: 5px 0; background:#0f0e0b; padding: 0 15px; border-radius: 20px;">0</div>
-                        <button class="dial-down" data-idx="${idx}" style="background:#3a3228; color:#ffecb3; border:none; border-radius: 30px; padding: 5px 12px; cursor:pointer;">▼</button>
+                        <button class="dial-down" data-idx="${idx}" aria-label="Decrease digit ${idx + 1}" style="background:#3a3228; color:#ffecb3; border:none; border-radius: 30px; padding: 5px 12px; cursor:pointer;">▼</button>
                     </div>
                 `).join('')}
             </div>
             <button id="checkCombinationBtn" style="background: #3c6e47; color: white; border: none; padding: 10px 25px; border-radius: 30px; font-size: 1.2rem; cursor: pointer;">🔓 Check Combination</button>
-            <div id="lockboxMessage" class="message" style="margin-top: 15px;">Set the dials to the safe code and click Check.</div>
+            <div id="lockboxMessage" class="message" style="margin-top: 15px;" role="status" aria-live="polite">Set the dials to the safe code and click Check.</div>
         </div>
     `;
 
