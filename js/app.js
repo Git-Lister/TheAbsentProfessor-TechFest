@@ -51,27 +51,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     const displayTeamSpan = document.getElementById('displayTeamName');
     const resetBtn = document.getElementById('resetGameBtn');
 
-    // Check if a team name already exists (from previous session)
+    // Resume a previously saved game (no entry screen, no story)
     const existingTeam = getTeamName();
     if (existingTeam) {
         teamEntryScreen.style.display = 'none';
         mainGameUI.style.display = 'block';
         displayTeamSpan.textContent = existingTeam;
-        initialTeamInput.value = existingTeam;
+        if (!isLockboxUnlocked()) {
+            setStartTime();
+        }
         initGame();
     }
 
-    // Start Quest Button - Shows Story Modal in Cutscene Mode
+    // Start Quest Button - Opens the story introduction (name is collected at the end)
     startBtn.addEventListener('click', () => {
-        const teamName = initialTeamInput.value.trim();
-
-        if (teamName === "") {
-            alert("Please enter your name.");
-            return;
-        }
-        setTeamName(teamName);
-
-        displayTeamSpan.textContent = teamName;
         teamEntryScreen.style.display = 'none';
 
         // Story modal setup
@@ -95,12 +88,28 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         continueBtn.style.display = 'inline-block';
         beginBtn.style.display = 'none';
+        const nameBlockReset = document.getElementById('nameEntryBlock');
+        if (nameBlockReset) nameBlockReset.style.display = 'none';
         storyModal.style.display = 'flex';
     });
 
-    // Add listener for the begin button
+    // Add listener for the begin button (collects the player's name)
     const beginBtn = document.getElementById('beginGameBtn');
     beginBtn.addEventListener('click', () => {
+        const nameInput = document.getElementById('initialTeamName');
+        const nameError = document.getElementById('nameError');
+        const teamName = nameInput.value.trim();
+
+        if (teamName === '') {
+            if (nameError) nameError.style.display = 'block';
+            nameInput.focus();
+            return;
+        }
+        if (nameError) nameError.style.display = 'none';
+
+        setTeamName(teamName);
+        displayTeamSpan.textContent = teamName;
+
         const storyModal = document.getElementById('storyModal');
         storyModal.style.display = 'none';
         mainGameUI.style.display = 'block';
@@ -138,10 +147,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             typeHTML(nextSlide, nextSlide.dataset.originalHtml, 18);
         }
 
-        // Show begin button on last slide
+        // Show begin button and name entry on last slide
         if (currentIndex + 1 === slides.length - 1) {
             this.style.display = 'none';
             document.getElementById('beginGameBtn').style.display = 'inline-block';
+            const nameBlock = document.getElementById('nameEntryBlock');
+            if (nameBlock) nameBlock.style.display = 'block';
         }
     });
 

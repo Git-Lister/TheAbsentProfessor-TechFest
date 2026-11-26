@@ -56,8 +56,6 @@
         <div class="team-entry-card">
             <div class="game-title-hero">Library Unlocked</div>
             <div class="game-subtitle">The Case of the Absent Professor</div>
-            <p class="entry-instruction">Now remind me, what was your name again, detective?</p>
-            <input type="text" id="initialTeamName" placeholder="Enter your name" autocomplete="off">
             <button id="startGameBtn">Start Quest</button>
         </div>
     </div>
@@ -107,6 +105,13 @@
                             <p style="text-align: center; font-style: italic; margin-top: 15px; color: var(--text-secondary);">Work it out, explore every clue, and when you're ready – begin your investigation.</p>
                         </div>
                     </div>
+                </div>
+
+                <!-- Name entry (shown on the final story slide) -->
+                <div id="nameEntryBlock" style="display: none; margin-top: 20px; text-align: center;">
+                    <p class="entry-instruction">Now remind me, what was your name again, detective?</p>
+                    <input type="text" id="initialTeamName" placeholder="Enter your name" autocomplete="off" style="padding: 10px; font-size: 1.2rem; border-radius: 30px; border: none; width: 80%; margin: 20px 0; text-align: center;">
+                    <span id="nameError" style="display: none; color: #ff6b6b; font-size: 0.9rem;">Please enter your name.</span>
                 </div>
 
                 <!-- Button Area (Below the text) -->
