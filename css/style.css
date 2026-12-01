@@ -1301,8 +1301,23 @@ button, .puzzle-card, .puzzle1-cell, .puzzle1-grid,
 /* ---------- PUZZLE GRID (base) ---------- */
 .puzzles-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: 1fr;
     gap: 20px;
+}
+
+/* Tablet: 2 columns from 640px, so the five cards resolve to 2+2+1. */
+@media (min-width: 640px) {
+    .puzzles-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Desktop: 3 columns from 1024px, so the five cards resolve to 3+2 and avoid
+   the 4+1 row auto-fit produced once the container passed ~1100px. */
+@media (min-width: 1024px) {
+    .puzzles-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 /* ---------- LOCKBOX TABLE WRAP ---------- */
@@ -1314,7 +1329,6 @@ button, .puzzle-card, .puzzle1-cell, .puzzle1-grid,
 
 /* ---------- RESPONSIVE (MOBILE) ---------- */
 @media (max-width: 600px) {
-    .puzzles-grid { grid-template-columns: 1fr; }
     .story-card-with-image { flex-direction: column; align-items: center; }
     .story-card-with-image .professor-portrait { width: 64px; height: 104px; margin: 0 auto 8px; }
     .story-main { width: 100%; }
