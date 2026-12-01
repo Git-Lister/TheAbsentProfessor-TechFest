@@ -3,12 +3,40 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // --- TYPEWRITER ENGINE (Restores the intro) ---
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function typeHTML(element, htmlString, speed = 18) {
+    let typewriterTarget = null;
+    let resizeTimer = null;
+
+    function finishTyping(element) {
+        if (!element || element.dataset.isTypingComplete === 'true') return false;
+        if (element.dataset.typewriterInterval) {
+            clearInterval(Number(element.dataset.typewriterInterval));
+            element.dataset.typewriterInterval = null;
+        }
+        element.innerHTML = element._typeFullHtml || element.dataset.originalHtml || '';
+        element.dataset.isTypingComplete = 'true';
+        const cb = element._typeOnComplete;
+        element._typeOnComplete = null;
+        if (typewriterTarget === element) typewriterTarget = null;
+        if (cb) cb();
+        return true;
+    }
+
+    function typeHTML(element, htmlString, speed = 18, onComplete = null) {
+        element._typeFullHtml = htmlString;
+        element._typeOnComplete = onComplete || null;
+        typewriterTarget = element;
+
         if (prefersReducedMotion) {
             element.innerHTML = htmlString;
             element.dataset.isTypingComplete = 'true';
+            element.dataset.typewriterInterval = null;
+            if (typewriterTarget === element) typewriterTarget = null;
+            const cb = element._typeOnComplete;
+            element._typeOnComplete = null;
+            if (cb) cb();
             return;
         }
+
         const tokens = htmlString.match(/(<[^>]+>)|([^<]+)/g);
         let currentTokenIndex = 0;
         let charIndex = 0;
@@ -20,6 +48,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 clearInterval(intervalId);
                 element.dataset.typewriterInterval = null;
                 element.dataset.isTypingComplete = 'true';
+                if (typewriterTarget === element) typewriterTarget = null;
+                const cb = element._typeOnComplete;
+                element._typeOnComplete = null;
+                if (cb) cb();
                 return;
             }
 
@@ -46,6 +78,49 @@ document.addEventListener('DOMContentLoaded', async () => {
         intervalId = setInterval(processNext, speed);
         element.dataset.typewriterInterval = intervalId;
         element.dataset.isTypingComplete = 'false';
+    }
+
+    function reserveMissionHeight() {
+        const storyModal = document.getElementById('storyModal');
+        if (!storyModal || storyModal.style.display === 'none') return;
+
+        const slides = document.querySelectorAll('#storySlidesContainer .story-slide');
+        const lastSlide = slides[slides.length - 1];
+        if (!lastSlide || !lastSlide.dataset.originalHtml) return;
+        // Measure only while the last slide is in flow, so the scrollbar width matches.
+        if (!lastSlide.classList.contains('active-slide')) return;
+
+        const savedHtml = lastSlide.innerHTML;
+        lastSlide.style.removeProperty('--mission-card-h');
+        lastSlide.innerHTML = lastSlide.dataset.originalHtml;
+
+        const card = lastSlide.querySelector('.mission-card');
+        const height = card ? Math.ceil(card.getBoundingClientRect().height) : 0;
+
+        lastSlide.innerHTML = savedHtml;
+        if (height > 0) lastSlide.style.setProperty('--mission-card-h', height + 'px');
+    }
+
+    function reserveSlideHeight(slide) {
+        const container = document.getElementById('storySlidesContainer');
+        if (!slide || !container || !slide.dataset.originalHtml) return;
+
+        const savedHtml = slide.innerHTML;
+        const savedDisplay = slide.style.display;
+        slide.innerHTML = slide.dataset.originalHtml;
+        slide.style.display = 'block';
+        const height = Math.ceil(slide.getBoundingClientRect().height);
+        slide.innerHTML = savedHtml;
+        slide.style.display = savedDisplay;
+
+        if (height > 0) container.style.minHeight = height + 'px';
+    }
+
+    function refreshStoryHeights() {
+        const active = document.querySelector('#storySlidesContainer .story-slide.active-slide');
+        if (!active) return;
+        reserveSlideHeight(active);
+        reserveMissionHeight();
     }
     // --- END TYPEWRITER ENGINE ---
 
@@ -79,24 +154,42 @@ document.addEventListener('DOMContentLoaded', async () => {
         const slides = slidesContainer.querySelectorAll('.story-slide');
         const continueBtn = document.getElementById('storyContinueBtn');
         const beginBtn = document.getElementById('beginGameBtn');
+        const namePromptReset = document.getElementById('nameEntryPrompt');
+        const nameFieldsReset = document.getElementById('nameEntryFields');
+        const nameBlockReset = document.getElementById('nameEntryBlock');
+
+        // Remember the full content before it is blanked for the typewriter.
+        slides.forEach((slide) => {
+            if (!slide.dataset.originalHtml) slide.dataset.originalHtml = slide.innerHTML;
+        });
+        if (namePromptReset && !namePromptReset.dataset.originalHtml) {
+            namePromptReset.dataset.originalHtml = namePromptReset.innerHTML;
+        }
+
+        storyModal.style.display = 'flex';
+
+        window.addEventListener('resize', () => {
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(refreshStoryHeights, 150);
+        });
 
         // Reset to Slide 1
         slides.forEach((slide) => {
-            slide.dataset.originalHtml = slide.innerHTML;
             slide.innerHTML = '';
             slide.classList.remove('active-slide');
             slide.dataset.typewriterInterval = null;
             slide.dataset.isTypingComplete = 'false';
+            slide._typeOnComplete = null;
         });
 
         slides[0].classList.add('active-slide');
+        reserveSlideHeight(slides[0]);
         typeHTML(slides[0], slides[0].dataset.originalHtml, 18);
 
         continueBtn.style.display = 'inline-block';
         beginBtn.style.display = 'none';
-        const nameBlockReset = document.getElementById('nameEntryBlock');
         if (nameBlockReset) nameBlockReset.style.display = 'none';
-        storyModal.style.display = 'flex';
+        if (nameFieldsReset) nameFieldsReset.style.display = 'none';
     });
 
     // Add listener for the begin button (collects the player's name)
@@ -123,8 +216,56 @@ document.addEventListener('DOMContentLoaded', async () => {
         setStartTime();
     });
 
+    // Final slide: mission types, then the prompt, then the name fields.
+    function startFinalSlide(slide) {
+        const nameBlock = document.getElementById('nameEntryBlock');
+        const fields = document.getElementById('nameEntryFields');
+        const instruction = document.getElementById('nameEntryPrompt');
+        const continueBtnEl = document.getElementById('storyContinueBtn');
+        const beginBtnEl = document.getElementById('beginGameBtn');
+
+        // Reserve the final name layout (transparent, not removed) so the box width
+        // stays constant while the mission and prompt type in. The primary button
+        // stays hidden until the prompt finishes, so the button row never changes size.
+        if (nameBlock) { nameBlock.style.display = 'block'; nameBlock.style.opacity = '0'; nameBlock.style.pointerEvents = 'none'; }
+        if (fields) { fields.style.display = 'block'; fields.style.opacity = '0'; fields.style.pointerEvents = 'none'; }
+        if (continueBtnEl) continueBtnEl.style.display = 'inline-block';
+
+        // Measure the mission card at its final width before typing.
+        reserveMissionHeight();
+
+        typeHTML(slide, slide.dataset.originalHtml, 18, () => {
+            if (instruction) instruction.innerHTML = '';
+            if (nameBlock) { nameBlock.style.opacity = '1'; nameBlock.style.pointerEvents = ''; }
+            if (fields) { fields.style.opacity = '0'; fields.style.pointerEvents = 'none'; }
+
+            const promptHtml = instruction && (instruction.dataset.originalHtml || instruction.innerHTML);
+            const revealFields = () => {
+                if (fields) { fields.style.opacity = '1'; fields.style.pointerEvents = ''; }
+                if (continueBtnEl) continueBtnEl.style.display = 'none';
+                if (beginBtnEl) {
+                    beginBtnEl.style.display = 'inline-block';
+                    beginBtnEl.style.opacity = '1';
+                    beginBtnEl.style.pointerEvents = '';
+                }
+            };
+
+            if (instruction && promptHtml) {
+                typeHTML(instruction, promptHtml, 18, revealFields);
+            } else {
+                revealFields();
+            }
+        });
+    }
+
     // "Continue" Button Logic
     document.getElementById('storyContinueBtn').addEventListener('click', function() {
+        // If anything is currently typing (mission or prompt), finish it first.
+        if (typewriterTarget && typewriterTarget.dataset.isTypingComplete !== 'true') {
+            finishTyping(typewriterTarget);
+            return;
+        }
+
         const slidesContainer = document.getElementById('storySlidesContainer');
         const slides = slidesContainer.querySelectorAll('.story-slide');
         const currentActive = slidesContainer.querySelector('.story-slide.active-slide');
@@ -132,33 +273,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!slides || slides.length === 0 || !currentActive) return;
 
         const currentIndex = Array.from(slides).indexOf(currentActive);
-        const isTypingComplete = currentActive.dataset.isTypingComplete === 'true';
-
-        // If typing, skip to full text
-        if (!isTypingComplete) {
-            if (currentActive.dataset.typewriterInterval) {
-                clearInterval(currentActive.dataset.typewriterInterval);
-                currentActive.dataset.typewriterInterval = null;
-            }
-            currentActive.innerHTML = currentActive.dataset.originalHtml;
-            currentActive.dataset.isTypingComplete = 'true';
-            return;
-        }
 
         // Advance to next slide
         if (currentIndex < slides.length - 1) {
             currentActive.classList.remove('active-slide');
             const nextSlide = slides[currentIndex + 1];
             nextSlide.classList.add('active-slide');
-            typeHTML(nextSlide, nextSlide.dataset.originalHtml, 18);
-        }
-
-        // Show begin button and name entry on last slide
-        if (currentIndex + 1 === slides.length - 1) {
-            this.style.display = 'none';
-            document.getElementById('beginGameBtn').style.display = 'inline-block';
-            const nameBlock = document.getElementById('nameEntryBlock');
-            if (nameBlock) nameBlock.style.display = 'block';
+            reserveSlideHeight(nextSlide);
+            if (currentIndex + 1 === slides.length - 1) {
+                startFinalSlide(nextSlide);
+            } else {
+                typeHTML(nextSlide, nextSlide.dataset.originalHtml, 18);
+            }
         }
     });
 

@@ -95,7 +95,7 @@
                     <!-- Slide 4 -->
                     <div class="story-slide" data-slide="4">
                         <!-- Mission Box for fast reading -->
-                        <div style="background: rgba(60, 110, 71, 0.15); border: 1px solid var(--button-primary); border-radius: 16px; padding: 20px; margin: 15px 0; text-align: left; display: inline-block; max-width: 100%; width: 100%; box-sizing: border-box;">
+                        <div class="mission-card" style="background: rgba(60, 110, 71, 0.15); border: 1px solid var(--button-primary); border-radius: 16px; padding: 20px; margin: 15px 0; text-align: left; display: block; max-width: 100%; width: 100%; box-sizing: border-box;">
                             <p style="text-align: center; font-size: 1.2rem; margin-bottom: 10px;"><strong>Your Mission</strong></p>
                             <ul style="margin: 0; padding-left: 20px; line-height: 1.8;">
                                 <li><strong>Solve</strong> the <strong>five</strong> puzzles on the professor’s desk.</li>
@@ -109,9 +109,11 @@
 
                 <!-- Name entry (shown on the final story slide) -->
                 <div id="nameEntryBlock" style="display: none; margin-top: 20px; text-align: center;">
-                    <p class="entry-instruction">Now remind me, what was your name again, detective?</p>
-                    <input type="text" id="initialTeamName" placeholder="Enter your name" autocomplete="off" style="padding: 10px; font-size: 1.2rem; border-radius: 30px; border: none; width: 80%; margin: 20px 0; text-align: center;">
-                    <span id="nameError" style="display: none; color: #ff6b6b; font-size: 0.9rem;">Please enter your name.</span>
+                    <p class="entry-instruction" id="nameEntryPrompt">Now remind me, what was your name again, detective?</p>
+                    <div id="nameEntryFields" style="display: none;">
+                        <input type="text" id="initialTeamName" placeholder="Enter your name" autocomplete="off" style="padding: 10px; font-size: 1.2rem; border-radius: 30px; border: none; width: 80%; margin: 20px 0; text-align: center;">
+                        <span id="nameError" style="display: none; color: #ff6b6b; font-size: 0.9rem;">Please enter your name.</span>
+                    </div>
                 </div>
 
                 <!-- Button Area (Below the text) -->
