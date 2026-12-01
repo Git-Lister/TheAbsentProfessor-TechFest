@@ -835,7 +835,7 @@ function renderPuzzle5(container, onSolve) {
 
     const expectedCode = puzzleConfig.expectedAnswer; // "6471"
     // UPDATE: Swapped to Mark's new Talis list
-    const talisUrl = "https://rl.talis.com/3/mmu/lists/b71c35d3-9b3e-481d-ba8d-bb51cf3dcfb0.html?lang=en-GB&login=1";
+    const talisUrl = "https://rl.talis.com/3/mmu/lists/63f6fcb5-c4be-4f42-bd5b-d10020a83fc4.html?lang=en-GB&login=1";
 
     container.innerHTML = `
         <div style="text-align: center; max-width: 600px; margin: 0 auto;">
