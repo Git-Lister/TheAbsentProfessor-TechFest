@@ -206,6 +206,30 @@ if (confettiFn) {
                 <p style="font-size: 1.4rem; font-weight: bold; text-align: center; margin-top: 15px;">Great work, detective.</p>
                 <p style="text-align: center; margin-top: 10px;">Your time: ${timeString}</p>
             </div>
+            <div class="completion-next">
+                <h3>Next Steps</h3>
+                <p>Now you know where to find your digital library, you're virtually there! Keep exploring:</p>
+                <ul class="next-links">
+                    <li>
+                        <a class="next-link" href="https://www.mmu.ac.uk/library/search-tools/library-search" target="_blank" rel="noopener noreferrer">
+                            MMU Library Search
+                            <span>Find books, eBooks and journal articles.</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="next-link" href="https://rl.talis.com/3/mmu/lists/63f6fcb5-c4be-4f42-bd5b-d10020a83fc4.html?lang=en-GB&login=1" target="_blank" rel="noopener noreferrer">
+                            Your Reading Lists
+                            <span>Every unit has a reading list waiting for you.</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="next-link" href="https://virtualexperience.mmu.ac.uk/explore/study-spaces-2" target="_blank" rel="noopener noreferrer">
+                            Virtual Library Tour
+                            <span>Explore the library before you visit.</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
     `;
     container.classList.add('unlocked');
