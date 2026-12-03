@@ -297,7 +297,12 @@ h1 {
     cursor: pointer;
     transition: transform 0.2s, box-shadow 0.2s;
     box-shadow: 0 5px 10px rgba(0,0,0,0.3);
-    text-align: center;
+    /* Rigid columns keep the answer and status at the same x on every card. */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px 140px;
+    column-gap: 20px;
+    align-items: center;
+    text-align: left;
     border: 1px solid var(--card-border);
 }
 
@@ -308,14 +313,14 @@ h1 {
 }
 
 .puzzle-card h3 {
-    margin-top: 0;
+    margin: 0;
     color: var(--text-primary);
 }
 
 .puzzle-card .digit {
     font-size: 2rem;
     font-weight: bold;
-    margin: 10px 0;
+    margin: 0;
     color: #6ef0b0;
 }
 
@@ -1298,47 +1303,11 @@ button, .puzzle-card, .puzzle1-cell, .puzzle1-grid,
     line-height: 1.6 !important;
 }
 
-/* ---------- PUZZLE GRID (single column at every width) ---------- */
+/* ---------- PUZZLE GRID (single column, full container width) ---------- */
 .puzzles-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 20px;
-}
-
-/* Desktop: keep the single column but constrain and centre it, and turn each
-   card into a wide horizontal row with the title on the left and the
-   digit/status group on the right. */
-@media (min-width: 1024px) {
-    .puzzles-grid {
-        max-width: 800px;
-        margin: 0 auto;
-    }
-
-    .puzzle-card {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        text-align: left;
-    }
-
-    /* Let the title grow so the digit and status stay pinned to the right. */
-    .puzzle-card h3 {
-        flex: 1 1 auto;
-        min-width: 0;
-        margin: 0;
-    }
-
-    .puzzle-card .digit {
-        flex: 0 0 auto;
-        margin: 0 0 0 20px;
-    }
-
-    .puzzle-card .status {
-        flex: 0 0 auto;
-        margin-left: 16px;
-        min-width: 96px;
-        text-align: right;
-    }
 }
 
 /* ---------- LOCKBOX TABLE WRAP ---------- */
@@ -1350,6 +1319,13 @@ button, .puzzle-card, .puzzle1-cell, .puzzle1-grid,
 
 /* ---------- RESPONSIVE (MOBILE) ---------- */
 @media (max-width: 600px) {
+    /* Phones: stack the card again and keep the centred look. */
+    .puzzle-card {
+        display: block;
+        text-align: center;
+    }
+    .puzzle-card h3 { margin: 0 0 1em; }
+    .puzzle-card .digit { margin: 10px 0; }
     .story-card-with-image { flex-direction: column; align-items: center; }
     .story-card-with-image .professor-portrait { width: 64px; height: 104px; margin: 0 auto 8px; }
     .story-main { width: 100%; }
