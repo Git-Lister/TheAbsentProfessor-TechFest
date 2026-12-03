@@ -1298,25 +1298,46 @@ button, .puzzle-card, .puzzle1-cell, .puzzle1-grid,
     line-height: 1.6 !important;
 }
 
-/* ---------- PUZZLE GRID (base) ---------- */
+/* ---------- PUZZLE GRID (single column at every width) ---------- */
 .puzzles-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 20px;
 }
 
-/* Tablet: 2 columns from 640px, so the five cards resolve to 2+2+1. */
-@media (min-width: 640px) {
-    .puzzles-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-/* Desktop: 3 columns from 1024px, so the five cards resolve to 3+2 and avoid
-   the 4+1 row auto-fit produced once the container passed ~1100px. */
+/* Desktop: keep the single column but constrain and centre it, and turn each
+   card into a wide horizontal row with the title on the left and the
+   digit/status group on the right. */
 @media (min-width: 1024px) {
     .puzzles-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .puzzle-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+    }
+
+    /* Let the title grow so the digit and status stay pinned to the right. */
+    .puzzle-card h3 {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .puzzle-card .digit {
+        flex: 0 0 auto;
+        margin: 0 0 0 20px;
+    }
+
+    .puzzle-card .status {
+        flex: 0 0 auto;
+        margin-left: 16px;
+        min-width: 96px;
+        text-align: right;
     }
 }
 
