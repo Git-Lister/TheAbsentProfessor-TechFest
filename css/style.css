@@ -15,12 +15,13 @@
     --col3-highlight-bg: #2d5a3a;
     --lockbox-outer-bg: url('../images/lockbox-outer.jpg');
     --lockbox-inner-bg: url('../images/lockbox-inner.jpg');
+    --fab: 44px;
+    --fab-gap: 10px;
 }
 
 /* ---------- RESET & BASE ---------- */
 * {
     box-sizing: border-box;
-    user-select: none;
 }
 
 body {
@@ -888,7 +889,7 @@ details[open].danger-zone summary::after {
 .global-help,
 .global-a11y {
     position: fixed;
-    top: calc(15px + env(safe-area-inset-top, 0px));
+    top: calc(var(--fab-gap) + env(safe-area-inset-top, 0px));
     z-index: 99999;
     background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(4px);
@@ -910,11 +911,11 @@ details[open].danger-zone summary::after {
 }
 
 .global-help {
-    left: 15px;
+    left: calc(var(--fab-gap) + env(safe-area-inset-left, 0px));
 }
 
 .global-a11y {
-    right: 15px;
+    right: calc(var(--fab-gap) + env(safe-area-inset-right, 0px));
 }
 
 /* ---------- STORY CUTSCENE ---------- */
@@ -1226,32 +1227,22 @@ body.high-contrast #lockboxContainer .unlocked-celebration .message.success {
 }
 
 /* ---------- TEXT SELECTION ---------- */
-.story-content, .help-content, .story-card, .help-card,
-.puzzle2-poem, .puzzle3-email-header, .puzzle2-container,
-.lockbox-grid-section p, #storySlidesContainer, .help-title, .help-content p,
-.game-container, .team-entry-card, .uni-header, .team-info, header h1,
-.story-main, .story-slide, .game-title-hero, .game-subtitle,
-.modal-content {
-    user-select: text !important;
-    -webkit-user-select: text !important;
-    cursor: text;
-}
-
 input {
-    user-select: text !important;
-    -webkit-user-select: text !important;
+    user-select: text;
+    -webkit-user-select: text;
 }
 
-button, .puzzle-card, .puzzle1-cell, .puzzle1-grid,
-.dial, .dials-container, .lootbox-container, .modal-content,
-.close-help, .close-modal, .claim-code-btn, .puzzle-card .digit,
-#checkCombinationBtn, .reset-btn, #startGameBtn, #beginGameBtn,
-#storyContinueBtn, .lockbox-grid-section, .safe-dials,
-#lockboxContainer, .found-rail, .caught-number, .floor-slot,
-.floor-block, .library-cutaway {
-    user-select: none !important;
-    -webkit-user-select: none !important;
-    cursor: default;
+/* Interactive controls stay unselectable; everything else is selectable. */
+button,
+.puzzle-card,
+.puzzle1-cell, .puzzle1-grid,
+.dial, .dials-container, .safe-dials,
+.puzzle2-poem .highlight,
+.found-rail, .caught-number,
+.floor-slot, .floor-block, .library-cutaway,
+.global-help, .global-a11y {
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 /* ---------- TOUCH TARGETS (min 44x44) ---------- */
@@ -1371,14 +1362,11 @@ button, .puzzle-card, .puzzle1-cell, .puzzle1-grid,
     .floor-slot { width: 45px; height: 45px; font-size: 1.5rem; }
     .floor-tag { width: 100px; font-size: 0.65rem; padding: 4px 8px; }
 
-    /* Tied to the top like desktop, safe because the logo is centered */
+    /* Position comes from the base rules; only size changes on phones. */
     .global-help, .global-a11y {
-        top: calc(15px + env(safe-area-inset-top, 0px));
         padding: 3px 10px;
         font-size: 1rem;
     }
-    .global-help { left: 10px; }
-    .global-a11y { right: 10px; }
 
     .sprite-icon { animation-duration: 5s; }
     .puzzle2-container { max-height: none; overflow: visible; }
@@ -1386,5 +1374,24 @@ button, .puzzle-card, .puzzle1-cell, .puzzle1-grid,
     .story-overlay, .puzzle-card, .modal-overlay, .help-overlay, .global-help, .global-a11y {
         backdrop-filter: blur(1px) !important;
         -webkit-backdrop-filter: blur(1px) !important;
+    }
+}
+
+/* The floating toggles stay in the top corners on small screens. Reserve a
+   strip below them so the header never sits underneath, and drop the modal
+   close button below the toggles. */
+@media (max-width: 767px) {
+    #mainGameUI {
+        padding-top: calc(var(--fab) + 2 * var(--fab-gap));
+    }
+
+    .close-modal {
+        top: calc(70px + env(safe-area-inset-top, 0px)) !important;
+    }
+
+    /* Keep the moved close button inside the top padding, not over the
+       puzzle content it now sits lower than before. */
+    .modal-content {
+        padding-top: calc(60px + var(--fab) + 2 * var(--fab-gap));
     }
 }
