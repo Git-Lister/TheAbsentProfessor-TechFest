@@ -887,7 +887,8 @@ details[open].danger-zone summary::after {
 
 /* ---------- GLOBAL TOGGLES ---------- */
 .global-help,
-.global-a11y {
+.global-a11y,
+.global-mute {
     position: fixed;
     top: calc(var(--fab-gap) + env(safe-area-inset-top, 0px));
     z-index: 99999;
@@ -904,7 +905,8 @@ details[open].danger-zone summary::after {
 }
 
 .global-help:hover,
-.global-a11y:hover {
+.global-a11y:hover,
+.global-mute:hover {
     background: rgba(0, 0, 0, 0.8);
     border-color: rgba(255, 255, 200, 0.8);
     transform: scale(1.1);
@@ -916,6 +918,11 @@ details[open].danger-zone summary::after {
 
 .global-a11y {
     right: calc(var(--fab-gap) + env(safe-area-inset-right, 0px));
+}
+
+/* Sits one slot left of the accessibility toggle, using the same metrics. */
+.global-mute {
+    right: calc(var(--fab-gap) * 2 + var(--fab) + env(safe-area-inset-right, 0px));
 }
 
 /* ---------- STORY CUTSCENE ---------- */
@@ -1240,7 +1247,7 @@ button,
 .puzzle2-poem .highlight,
 .found-rail, .caught-number,
 .floor-slot, .floor-block, .library-cutaway,
-.global-help, .global-a11y {
+.global-help, .global-a11y, .global-mute {
     user-select: none;
     -webkit-user-select: none;
 }
@@ -1251,7 +1258,7 @@ button,
     min-height: 44px !important;
     padding: 8px 12px !important;
 }
-.global-help, .global-a11y {
+.global-help, .global-a11y, .global-mute {
     min-width: 44px !important;
     min-height: 44px !important;
 }
@@ -1363,7 +1370,7 @@ button,
     .floor-tag { width: 100px; font-size: 0.65rem; padding: 4px 8px; }
 
     /* Position comes from the base rules; only size changes on phones. */
-    .global-help, .global-a11y {
+    .global-help, .global-a11y, .global-mute {
         padding: 3px 10px;
         font-size: 1rem;
     }
@@ -1371,7 +1378,7 @@ button,
     .sprite-icon { animation-duration: 5s; }
     .puzzle2-container { max-height: none; overflow: visible; }
     .puzzle3-email-wrap { max-height: none !important; overflow: visible !important; }
-    .story-overlay, .puzzle-card, .modal-overlay, .help-overlay, .global-help, .global-a11y {
+    .story-overlay, .puzzle-card, .modal-overlay, .help-overlay, .global-help, .global-a11y, .global-mute {
         backdrop-filter: blur(1px) !important;
         -webkit-backdrop-filter: blur(1px) !important;
     }

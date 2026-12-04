@@ -348,6 +348,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (closeSpan && closeSpan.focus) closeSpan.focus();
 
         const onSolve = (answerString) => {
+            playSfx('solved');
             updatePuzzleAnswer(puzzleId, answerString);
             const card = document.querySelector(`.puzzle-card[data-id='${puzzleId}']`);
             if (card) {

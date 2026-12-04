@@ -94,9 +94,9 @@ function renderLockboxUI(container, gridData, targetCode) {
             <div class="dials-container" style="display: flex; justify-content: center; gap: 6px; margin: 15px 0;">
                 ${targetDigits.map((_, idx) => `
                     <div class="dial" data-idx="${idx}" style="text-align: center;">
-                        <button class="dial-up" data-idx="${idx}" aria-label="Increase digit ${idx + 1}" style="background:#3a3228; color:#ffecb3; border:none; border-radius: 30px; padding: 5px 12px; cursor:pointer;">▲</button>
+                        <button class="dial-up" data-idx="${idx}" data-no-sfx="true" aria-label="Increase digit ${idx + 1}" style="background:#3a3228; color:#ffecb3; border:none; border-radius: 30px; padding: 5px 12px; cursor:pointer;">▲</button>
                         <div class="dial-value" style="font-size: 2rem; font-weight: bold; margin: 5px 0; background:#0f0e0b; padding: 0 15px; border-radius: 20px;">0</div>
-                        <button class="dial-down" data-idx="${idx}" aria-label="Decrease digit ${idx + 1}" style="background:#3a3228; color:#ffecb3; border:none; border-radius: 30px; padding: 5px 12px; cursor:pointer;">▼</button>
+                        <button class="dial-down" data-idx="${idx}" data-no-sfx="true" aria-label="Decrease digit ${idx + 1}" style="background:#3a3228; color:#ffecb3; border:none; border-radius: 30px; padding: 5px 12px; cursor:pointer;">▼</button>
                     </div>
                 `).join('')}
             </div>
@@ -133,6 +133,7 @@ function renderLockboxUI(container, gridData, targetCode) {
         const downBtn = container.querySelector(`.dial-down[data-idx="${i}"]`);
         if (upBtn) {
             upBtn.addEventListener('click', () => {
+                playSfx('dial');
                 let val = parseInt(currentDigits[i], 10);
                 val = (val + 1) % 10;
                 currentDigits[i] = val.toString();
@@ -141,6 +142,7 @@ function renderLockboxUI(container, gridData, targetCode) {
         }
         if (downBtn) {
             downBtn.addEventListener('click', () => {
+                playSfx('dial');
                 let val = parseInt(currentDigits[i], 10);
                 val = (val - 1 + 10) % 10;
                 currentDigits[i] = val.toString();
@@ -158,9 +160,11 @@ function renderLockboxUI(container, gridData, targetCode) {
         const enteredCode = currentDigits.join('');
         if (enteredCode === targetCode) {
             lockboxUnlockedFlag = true;
+            playSfx('unlock');
             setLockboxUnlocked(true);
             renderUnlockedState(container);
         } else {
+            playSfx('wrong');
             const message = WRONG_MESSAGES[wrongAttemptCount % WRONG_MESSAGES.length];
             msgDiv.innerHTML = `❌ ${message}`;
             msgDiv.style.background = '#8b3a3a';

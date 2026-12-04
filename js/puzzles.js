@@ -199,6 +199,7 @@ function renderPuzzle1(container, onSolve) {
                 updateRailAndCheckCompletion();
             }
         } else {
+            playSfx('wrong');
             wrongAttempts++;
             statusDiv.innerHTML = '❌ Nothing there. Keep searching...';
             if (wrongAttempts >= 2 && (!hintContainer || !hintContainer.innerHTML)) {
@@ -414,6 +415,7 @@ function renderPuzzle2(container, onSolve) {
                     cell.classList.add('wrong-flash');
                 }
             });
+            playSfx('wrong');
             statusDiv.innerHTML = '❌ Not quite. Resetting...';
             setTimeout(() => {
                 selectedTargets = [];
@@ -647,6 +649,7 @@ function renderPuzzle3(container, onSolve) {
         const span = e.currentTarget;
         const word = span.getAttribute('data-word');
         if (clickSequence.includes(word)) {
+            playSfx('wrong');
             statusDiv.innerHTML = `❌ Already used "${word}". Reset and try again.`;
             wrongAttempts++;
             return;
@@ -795,6 +798,7 @@ function renderPuzzle4(container, onSolve) {
                 container.appendChild(factDiv);
             }
         } else {
+            playSfx('wrong');
             wrongAttempts++;
             feedback.innerHTML = `❌ Wrong year. Try searching again.`;
             if (wrongAttempts >= 2 && (!hintContainer || !hintContainer.innerHTML)) {
@@ -902,6 +906,7 @@ function renderPuzzle5(container, onSolve) {
                 container.appendChild(factDiv);
             }
         } else {
+            playSfx('wrong');
             wrongAttempts++;
             feedback.innerHTML = `❌ Incorrect code. Keep searching the reading list.`;
             if (wrongAttempts >= 2 && (!hintContainer || !hintContainer.innerHTML)) {
