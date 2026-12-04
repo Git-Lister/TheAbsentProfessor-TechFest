@@ -448,7 +448,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         const helpModalEl = document.getElementById('helpModal');
         if (modalOverlay && modalOverlay.style.display !== 'none') {
             modalOverlay.style.display = 'none';
-            setModalState(false);
+            if (document.getElementById('helpModal').style.display === 'none') {
+                setModalState(false);
+            }
         } else if (storyModal && storyModal.style.display !== 'none') {
             // story is a cutscene; do nothing on escape (avoid skipping)
         } else if (helpModalEl && helpModalEl.style.display !== 'none') {
