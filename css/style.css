@@ -24,15 +24,26 @@
     box-sizing: border-box;
 }
 
+html {
+    /* Reserve the scrollbar gutter so hiding body overflow cannot shift the layout. */
+    scrollbar-gutter: stable;
+}
+
 body {
     font-family: 'Segoe UI', 'Courier New', monospace;
     background: #0a1f1a;
     color: var(--text-primary);
     margin: 0;
-    padding: 20px;
+    /* Safe-area aware: insets are 0px without a notch, so desktop is unchanged. */
+    padding: 20px calc(20px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
     min-height: 100vh;
     min-height: 100dvh;
     position: relative;
+}
+
+/* Set while a modal or overlay is open so the page behind cannot scroll. */
+body.modal-open {
+    overflow: hidden;
 }
 
 body::before {
@@ -773,6 +784,8 @@ h1 {
     max-height: 90vh;
     max-height: 90dvh;
     overflow-y: auto;
+    /* Keeps a focused input clear of the on-screen keyboard when scrolled into view. */
+    scroll-padding-bottom: 120px;
     background: var(--card-bg);
     border-radius: 20px;
     border: 1px solid var(--card-border);
@@ -1340,7 +1353,7 @@ button,
     .uni-logo { height: 40px; max-width: 40px; padding: 2px; }
     /* Pushed down to 120px to clear the top-fixed buttons */
     .team-entry-card { margin: 120px auto 20px; padding: 25px; }
-    body { padding: 12px; }
+    body { padding: 12px calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)); }
     .team-entry-overlay { padding: 12px; }
 
     h1 { font-size: 1.5rem; }

@@ -124,6 +124,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     // --- END TYPEWRITER ENGINE ---
 
+    // --- MODAL SCROLL LOCK ---
+    // Toggles the body class that stops the page scrolling behind an overlay.
+    function setModalState(isOpen) {
+        document.body.classList.toggle('modal-open', isOpen);
+    }
+
     // Team entry screen elements
     const teamEntryScreen = document.getElementById('teamEntryScreen');
     const mainGameUI = document.getElementById('mainGameUI');
@@ -167,6 +173,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         storyModal.style.display = 'flex';
+        setModalState(true);
 
         window.addEventListener('resize', () => {
             if (resizeTimer) clearTimeout(resizeTimer);
@@ -211,6 +218,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const storyModal = document.getElementById('storyModal');
         storyModal.style.display = 'none';
+        setModalState(false);
         mainGameUI.style.display = 'block';
         initGame();
         setStartTime();
@@ -329,8 +337,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (modalContent) {
                 modalContent.innerHTML = '<button class="close-modal" aria-label="Close puzzle">&times;</button><div id="puzzleDynamicContent"><p role="status" style="text-align:center; padding:20px;">You have already solved this puzzle.</p></div>';
                 const closeSpan = modalContent.querySelector('.close-modal');
-                if (closeSpan) closeSpan.onclick = () => { document.getElementById('modalOverlay').style.display = 'none'; };
+                if (closeSpan) closeSpan.onclick = () => { document.getElementById('modalOverlay').style.display = 'none'; setModalState(false); };
                 document.getElementById('modalOverlay').style.display = 'flex';
+                setModalState(true);
             }
             return;
         }
@@ -343,8 +352,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         const dynamicDiv = modalContent.querySelector('#puzzleDynamicContent');
         const closeSpan = modalContent.querySelector('.close-modal');
         const lastFocus = document.activeElement;
-        closeSpan.onclick = () => { modalOverlay.style.display = 'none'; if (lastFocus && lastFocus.focus) lastFocus.focus(); };
+        closeSpan.onclick = () => { modalOverlay.style.display = 'none'; setModalState(false); if (lastFocus && lastFocus.focus) lastFocus.focus(); };
         modalOverlay.style.display = 'flex';
+        setModalState(true);
         if (closeSpan && closeSpan.focus) closeSpan.focus();
 
         const onSolve = (answerString) => {
@@ -374,6 +384,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 narrativeDiv.innerHTML = `<span class="sprite-icon">${spriteMap[puzzleId] || '✨'}</span> ${narrativeTexts[puzzleId] || "Puzzle complete. Move on to the next!"}`;
             }
             modalOverlay.style.display = 'none';
+            setModalState(false);
             initLockbox();
         };
 
@@ -412,13 +423,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (helpBtn && helpModal && closeHelpBtn) {
         helpBtn.addEventListener('click', () => {
             helpModal.style.display = 'flex';
+            setModalState(true);
             if (closeHelpBtn.focus) closeHelpBtn.focus();
         });
         closeHelpBtn.addEventListener('click', () => {
             helpModal.style.display = 'none';
+            if (document.getElementById('modalOverlay').style.display === 'none' &&
+                document.getElementById('storyModal').style.display === 'none') setModalState(false);
         });
         helpModal.addEventListener('click', (e) => {
-            if (e.target === helpModal) helpModal.style.display = 'none';
+            if (e.target === helpModal) {
+                helpModal.style.display = 'none';
+                if (document.getElementById('modalOverlay').style.display === 'none' &&
+                    document.getElementById('storyModal').style.display === 'none') setModalState(false);
+            }
         });
     }
 
@@ -430,10 +448,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const helpModalEl = document.getElementById('helpModal');
         if (modalOverlay && modalOverlay.style.display !== 'none') {
             modalOverlay.style.display = 'none';
+            setModalState(false);
         } else if (storyModal && storyModal.style.display !== 'none') {
             // story is a cutscene; do nothing on escape (avoid skipping)
         } else if (helpModalEl && helpModalEl.style.display !== 'none') {
             helpModalEl.style.display = 'none';
+            setModalState(false);
         }
     });
 });
