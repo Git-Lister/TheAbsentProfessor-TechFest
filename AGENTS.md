@@ -15,9 +15,9 @@ Hosted later via GitHub Pages from a new independent repository.
 - `js/storage.js` holds localStorage state.
 - `js/reporting.js` and `staff/` are to be removed from the event build.
 - Puzzle IDs and display order are not identical. Do not change IDs or answer-array ordering casually.
-- Current answers: `247`, `158`, `1423`, `2024`, `6471`.
+- Current answers: `247`, `158`, `1423`, `2022`, `6471`.
 - Current target code: `78227` (third character of each answer in display order).
-- Changing puzzle 4 answer from `2024` to `2022` keeps the target code unchanged.
+- Puzzle 4's third character is `2`, so `2022` keeps the target code at `78227`.
 
 ## Rules
 - You are the implementer. Do not make architectural decisions.
