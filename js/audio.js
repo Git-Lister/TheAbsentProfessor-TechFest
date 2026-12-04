@@ -7,6 +7,11 @@ let audioCtx = null;
 let masterGain = null;
 let sfxMuted = false;
 
+// Repeated selections climb a major triad, then reset after a short pause.
+const SELECT_NOTES = [523.25, 659.25, 783.99];
+let selectCycleIndex = 0;
+let lastSelectTime = 0;
+
 try {
     sfxMuted = localStorage.getItem(AUDIO_MUTE_KEY) === 'true';
 } catch (e) {
@@ -73,10 +78,25 @@ function playSfx(name) {
 
     switch (name) {
         case 'click':
-            playTone({ type: 'square', from: 1150, to: 760, duration: 0.05, volume: 0.1 });
+            playTone({ type: 'triangle', from: 700, to: 500, duration: 0.05, volume: 0.08 });
             break;
+        case 'select': {
+            const now = Date.now();
+            if (now - lastSelectTime > 800) selectCycleIndex = 0;
+            playTone({ type: 'triangle', from: SELECT_NOTES[selectCycleIndex], duration: 0.09, volume: 0.08 });
+            selectCycleIndex = (selectCycleIndex + 1) % SELECT_NOTES.length;
+            lastSelectTime = now;
+            break;
+        }
         case 'dial':
             playTone({ type: 'triangle', from: 190, to: 140, duration: 0.04, volume: 0.16 });
+            break;
+        case 'check':
+            playTone({ type: 'triangle', from: 150, to: 100, duration: 0.08, volume: 0.14 });
+            break;
+        case 'correct':
+            playTone({ type: 'sine', from: 783.99, duration: 0.15, volume: 0.12 });
+            playTone({ type: 'sine', from: 1046.50, duration: 0.2, volume: 0.12, delay: 0.1 });
             break;
         case 'wrong':
             playTone({ type: 'sawtooth', from: 330, to: 90, duration: 0.3, volume: 0.16 });
@@ -90,6 +110,12 @@ function playSfx(name) {
         case 'unlock':
             playTone({ type: 'sine', from: 70, to: 220, duration: 1, volume: 0.24 });
             playTone({ type: 'triangle', from: 105, to: 330, duration: 0.9, volume: 0.1, delay: 0.04 });
+            break;
+        case 'celebrate':
+            playTone({ type: 'sine', from: 523.25, duration: 0.4, volume: 0.15 });
+            playTone({ type: 'sine', from: 659.25, duration: 0.4, volume: 0.15, delay: 0.1 });
+            playTone({ type: 'sine', from: 783.99, duration: 0.5, volume: 0.15, delay: 0.2 });
+            playTone({ type: 'sine', from: 1046.50, duration: 0.8, volume: 0.2, delay: 0.3 });
             break;
         default:
             break;

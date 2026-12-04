@@ -100,7 +100,7 @@ function renderLockboxUI(container, gridData, targetCode) {
                     </div>
                 `).join('')}
             </div>
-            <button id="checkCombinationBtn" style="background: #3c6e47; color: white; border: none; padding: 10px 25px; border-radius: 30px; font-size: 1.2rem; cursor: pointer;">🔓 Check Combination</button>
+            <button id="checkCombinationBtn" data-no-sfx="true" style="background: #3c6e47; color: white; border: none; padding: 10px 25px; border-radius: 30px; font-size: 1.2rem; cursor: pointer;">🔓 Check Combination</button>
             <div id="lockboxMessage" class="message" style="margin-top: 15px;" role="status" aria-live="polite">Set the dials to the safe code and click Check.</div>
         </div>
     `;
@@ -155,12 +155,14 @@ function renderLockboxUI(container, gridData, targetCode) {
     const msgDiv = container.querySelector('#lockboxMessage');
 
     checkBtn.addEventListener('click', () => {
+        playSfx('check');
         if (lockboxUnlockedFlag) return;
 
         const enteredCode = currentDigits.join('');
         if (enteredCode === targetCode) {
             lockboxUnlockedFlag = true;
             playSfx('unlock');
+            playSfx('celebrate');
             setLockboxUnlocked(true);
             renderUnlockedState(container);
         } else {

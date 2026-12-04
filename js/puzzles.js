@@ -94,10 +94,12 @@ function renderPuzzle1(container, onSolve) {
             rail.style.borderColor = 'var(--accent-gold)';
             if (!puzzleSolved && !container.querySelector('.claim-code-btn')) {
                 puzzleSolved = true;
+                playSfx('correct');
                 if (hintTimeoutId) clearTimeout(hintTimeoutId);
                 statusDiv.innerHTML = '✅ Well done! The Library is Open 24/7 so you can use the facilities and resources whenever you need!';
                 const claimBtn = document.createElement('button');
                 claimBtn.className = 'claim-code-btn';
+                claimBtn.setAttribute('data-no-sfx', 'true');
                 claimBtn.textContent = '🔓 Claim Your Code →';
                 claimBtn.style.cssText = 'display: block; margin: 15px auto 0; background: var(--button-primary); color: white; border: none; padding: 10px 20px; border-radius: 30px; cursor: pointer; font-size: 1rem;';
                 claimBtn.onclick = () => onSolve(EXPECTED_ANSWER);
@@ -189,6 +191,7 @@ function renderPuzzle1(container, onSolve) {
         if (glowTarget && !glowTarget.caught && glowTarget.isTarget) {
             const symbol = glowTarget.symbol;
             if (!collected.includes(symbol)) {
+                playSfx('select');
                 collected.push(symbol);
                 glowTarget.caught = true;
                 if (navigator.vibrate) navigator.vibrate(10);
@@ -307,7 +310,7 @@ function renderPuzzle2(container, onSolve) {
             <p style="margin-bottom: 15px; font-style: italic; color: var(--text-secondary);">“Don't feel Blue, just find what looks the same to you.”</p>
             <div id="puzzle1Grid" class="puzzle1-grid"></div>
             <div style="margin: 15px 0;">
-                <button id="puzzle1CheckBtn" class="puzzle1-check-btn" style="background: var(--button-primary); color: white; border: none; padding: 8px 16px; border-radius: 30px; cursor: pointer;">Have we found the match?</button>
+                <button id="puzzle1CheckBtn" class="puzzle1-check-btn" data-no-sfx="true" style="background: var(--button-primary); color: white; border: none; padding: 8px 16px; border-radius: 30px; cursor: pointer;">Have we found the match?</button>
                 <button id="puzzle1ResetBtn" class="puzzle1-reset">Reset Puzzle</button>
             </div>
             <div id="puzzle1Status" class="puzzle1-status" style="margin-top: 15px; font-style: italic; min-height: 30px;" role="status" aria-live="polite"></div>
@@ -373,6 +376,7 @@ function renderPuzzle2(container, onSolve) {
         if (index > -1) {
             selectedTargets.splice(index, 1);
         } else if (selectedTargets.length < 3) {
+            playSfx('select');
             selectedTargets.push(pos);
         }
         updateUI();
@@ -387,6 +391,7 @@ function renderPuzzle2(container, onSolve) {
 
         if (sortedSelected.join() === sortedTargets.join()) {
             solved = true;
+            playSfx('correct');
             statusDiv.innerHTML = '✅ Correct! The grid numbers are <strong>1, 5, 8</strong> - the code is <strong>158</strong>.';
             if (hintTimeoutId) clearTimeout(hintTimeoutId);
             
@@ -394,6 +399,7 @@ function renderPuzzle2(container, onSolve) {
             
             const claimBtn = document.createElement('button');
             claimBtn.className = 'claim-code-btn';
+            claimBtn.setAttribute('data-no-sfx', 'true');
             claimBtn.textContent = '🔓 Claim Your Code →';
             claimBtn.style.cssText = 'display: block; margin: 15px auto 0; background:#3c6e47; color:white; border:none; padding:10px 20px; border-radius:30px; cursor:pointer; font-size:1rem;';
             claimBtn.onclick = () => onSolve(ANSWER);
@@ -581,6 +587,7 @@ function renderPuzzle3(container, onSolve) {
         // Check completion based on word count (any order)
         if (clickSequence.length === 4 && !puzzleSolved) {
             puzzleSolved = true;
+            playSfx('correct');
             if (hintTimeoutId) clearTimeout(hintTimeoutId);
             statusDiv.innerHTML = '✅ You\'ve found the Libraries various study zones, the final code is set.';
             
@@ -588,6 +595,7 @@ function renderPuzzle3(container, onSolve) {
             
             const claimBtn = document.createElement('button');
             claimBtn.className = 'claim-code-btn';
+            claimBtn.setAttribute('data-no-sfx', 'true');
             claimBtn.textContent = '🔓 Claim Your Code →';
             claimBtn.style.cssText = 'display: block; margin: 15px auto 0; background:#3c6e47; color:white; border:none; padding:10px 20px; border-radius:30px; cursor:pointer; font-size:1rem;';
             claimBtn.onclick = () => onSolve(ANSWER);
@@ -654,6 +662,7 @@ function renderPuzzle3(container, onSolve) {
             wrongAttempts++;
             return;
         }
+        playSfx('select');
         clickSequence.push(word);
         fillSlot(word);
         updateSequenceDisplay();
@@ -734,13 +743,13 @@ function renderPuzzle4(container, onSolve) {
             ${emailsHTML}
             <div style="text-align: center; margin: 20px 0;">
                 <p>🔍 <strong>Are your study skills up to date?</strong></p>
-                <a href="https://www.mmu.ac.uk/library/search-tools/library-search" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #3c6e47; color: white; padding: 10px 20px; border-radius: 30px; text-decoration: none; margin: 10px 0;">📚 Open Library Search</a>
+                <a id="puzzle3LibrarySearchLink" href="https://www.mmu.ac.uk/library/search-tools/library-search" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #3c6e47; color: white; padding: 10px 20px; border-radius: 30px; text-decoration: none; margin: 10px 0;">📚 Open Library Search</a>
             </div>
             <!-- FIXED ALIGNMENT WITH FLEXBOX -->
             <div id="puzzle3AnswerArea" style="margin-top: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;">
                 <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px;">
                     <input type="text" id="yearInput" maxlength="4" pattern="\\d{4}" placeholder="????" aria-label="Publication year" style="padding: 0 10px; font-size: 1rem; text-align: center; border-radius: 30px; border: 1px solid #ccc; height: 40px; width: 100px;">
-                    <button id="submitYearBtn" style="background: #3c6e47; color: white; border: none; padding: 0 16px; border-radius: 30px; cursor: pointer; height: 40px;">Submit</button>
+                    <button id="submitYearBtn" data-no-sfx="true" style="background: #3c6e47; color: white; border: none; padding: 0 16px; border-radius: 30px; cursor: pointer; height: 40px;">Submit</button>
                 </div>
                 <p style="font-size: 0.9rem; color: var(--text-secondary); margin: 0;">Enter the date you have found</p>
                 <div id="puzzle3Feedback" style="margin-top: 15px; font-style: italic; min-height: 30px;" role="status" aria-live="polite"></div>
@@ -753,6 +762,9 @@ function renderPuzzle4(container, onSolve) {
     const yearInput = container.querySelector('#yearInput');
     const feedback = container.querySelector('#puzzle3Feedback');
     const hintContainer = container.querySelector('#puzzle3HintContainer');
+
+    const librarySearchLink = container.querySelector('#puzzle3LibrarySearchLink');
+    if (librarySearchLink) librarySearchLink.addEventListener('click', () => playSfx('select'));
 
     function showHintButton() {
         if (!document.body.contains(container)) return;
@@ -776,6 +788,7 @@ function renderPuzzle4(container, onSolve) {
         const entered = yearInput.value.trim();
         if (entered === expectedYear) {
             solved = true;
+            playSfx('correct');
             cleanup();
             feedback.innerHTML = '✅ Well done! Correct year.';
             
@@ -783,6 +796,7 @@ function renderPuzzle4(container, onSolve) {
             
             const claimBtn = document.createElement('button');
             claimBtn.className = 'claim-code-btn';
+            claimBtn.setAttribute('data-no-sfx', 'true');
             claimBtn.textContent = '🔓 Claim Your Code →';
             claimBtn.style.cssText = 'display:block; margin:15px auto 0; background:#3c6e47; color:white; border:none; padding:10px 20px; border-radius:30px; cursor:pointer; font-size:1rem;';
             claimBtn.onclick = () => onSolve(expectedYear);
@@ -847,12 +861,12 @@ function renderPuzzle5(container, onSolve) {
             <p style="margin-bottom: 5px; font-weight: bold; color: var(--text-secondary);">📖 The clue you seek is inside your reading list.</p>
             <p style="font-style: italic; margin-bottom: 20px; color: var(--text-secondary);">"Every good library journey starts with a roadmap."</p>
             
-            <a href="${talisUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #3c6e47; color: white; padding: 12px 24px; border-radius: 30px; text-decoration: none; margin: 10px 0; font-weight: bold;">📚 Open Your Reading List</a>
+            <a id="puzzle5ReadingListLink" href="${talisUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #3c6e47; color: white; padding: 12px 24px; border-radius: 30px; text-decoration: none; margin: 10px 0; font-weight: bold;">📚 Open Your Reading List</a>
             
             <div id="puzzle5AnswerArea" style="margin-top: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;">
                 <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px;">
                     <input type="text" id="puzzle5Input" maxlength="4" pattern="\\d{4}" placeholder="????" aria-label="Four digit code" style="padding: 0 10px; font-size: 1rem; text-align: center; border-radius: 30px; border: 1px solid #ccc; height: 40px; width: 100px;">
-                    <button id="puzzle5SubmitBtn" style="background: #3c6e47; color: white; border: none; padding: 0 16px; border-radius: 30px; cursor: pointer; height: 40px;">Submit</button>
+                    <button id="puzzle5SubmitBtn" data-no-sfx="true" style="background: #3c6e47; color: white; border: none; padding: 0 16px; border-radius: 30px; cursor: pointer; height: 40px;">Submit</button>
                 </div>
                 <p style="font-size: 0.9rem; color: var(--text-secondary); margin: 0;">Enter the 4-digit number you found</p>
                 <div id="puzzle5Feedback" style="margin-top: 15px; font-style: italic; min-height: 30px;" role="status" aria-live="polite"></div>
@@ -865,6 +879,9 @@ function renderPuzzle5(container, onSolve) {
     const inputField = container.querySelector('#puzzle5Input');
     const feedback = container.querySelector('#puzzle5Feedback');
     const hintContainer = container.querySelector('#puzzle5HintContainer');
+
+    const readingListLink = container.querySelector('#puzzle5ReadingListLink');
+    if (readingListLink) readingListLink.addEventListener('click', () => playSfx('select'));
 
     function showHintButton() {
         if (!document.body.contains(container)) return;
@@ -884,6 +901,7 @@ function renderPuzzle5(container, onSolve) {
         const entered = inputField.value.trim();
         if (entered === expectedCode) {
             solved = true;
+            playSfx('correct');
             if (hintTimeoutId) clearTimeout(hintTimeoutId);
             feedback.innerHTML = '✅ Reading List unlocked! Code confirmed.';
             
@@ -891,6 +909,7 @@ function renderPuzzle5(container, onSolve) {
             
             const claimBtn = document.createElement('button');
             claimBtn.className = 'claim-code-btn';
+            claimBtn.setAttribute('data-no-sfx', 'true');
             claimBtn.textContent = '🔓 Claim Your Code →';
             claimBtn.style.cssText = 'display:block; margin:15px auto 0; background:#3c6e47; color:white; border:none; padding:10px 20px; border-radius:30px; cursor:pointer; font-size:1rem;';
             claimBtn.onclick = () => onSolve(expectedCode);
