@@ -1466,3 +1466,99 @@ body.high-contrast #lockboxContainer .next-link {
     background: #e9ecef !important;
     border: 1px solid #1e2a3a !important;
 }
+
+/* ---------- DETECTIVE BADGE ---------- */
+.detective-badge {
+    background: linear-gradient(135deg, #2c241a 0%, #1e1812 100%);
+    border: 2px solid var(--accent-gold);
+    border-radius: 20px;
+    padding: 20px;
+    margin: 20px 0;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+}
+
+.detective-badge::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(255,255,255,0.03) 28px, rgba(255,255,255,0.03) 30px);
+    pointer-events: none;
+}
+
+.badge-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.badge-icon {
+    font-size: 2rem;
+}
+
+.badge-header h3 {
+    margin: 0;
+    color: var(--accent-gold);
+    font-size: 1.4rem;
+}
+
+.badge-body {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.badge-body p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.badge-body .badge-time {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #fff;
+    margin-top: 5px;
+    font-family: monospace;
+}
+
+.share-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: var(--accent-gold);
+    color: #1e1812;
+    border: none;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.2s;
+}
+
+.share-btn:hover {
+    background: #e5c158;
+    transform: scale(1.02);
+}
+
+.share-btn:active {
+    transform: scale(0.98);
+}
+
+/* High contrast overrides for the badge */
+body.high-contrast #lockboxContainer .detective-badge {
+    background: #e9ecef !important;
+    border-color: #1e2a3a !important;
+}
+body.high-contrast #lockboxContainer .detective-badge h3,
+body.high-contrast #lockboxContainer .detective-badge p {
+    color: #1e2a3a !important;
+}
+body.high-contrast #lockboxContainer .share-btn {
+    background: #1e2a3a !important;
+    color: #e9ecef !important;
+}

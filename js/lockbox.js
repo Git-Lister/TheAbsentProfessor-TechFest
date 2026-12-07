@@ -204,13 +204,16 @@ if (confettiFn) {
             <div class="message success" style="font-size: 1.4rem; padding: 20px;">
                 🔓 Safe Unlocked 🔓
             </div>
-            <div style="background: #2c241a; border-radius: 30px; padding: 15px; margin: 20px 0;">
-                <h3 style="margin: 0 0 10px 0;">Case Solved</h3>
-                <p>Pat yourself on the back</p>
-            </div>
-            <div style="background: #4a3b2c; border-radius: 30px; padding: 15px;">
-                <p style="font-size: 1.4rem; font-weight: bold; text-align: center; margin-top: 15px;">Great work, detective.</p>
-                <p style="text-align: center; margin-top: 10px;">Your time: ${timeString}</p>
+            <div class="detective-badge">
+                <div class="badge-header">
+                    <span class="badge-icon">🕵️</span>
+                    <h3>Detective ${getTeamName() || 'Anonymous'}</h3>
+                </div>
+                <div class="badge-body">
+                    <p>Case closed in</p>
+                    <p class="badge-time">${timeString}</p>
+                </div>
+                <button id="shareResultsBtn" class="share-btn">📤 Share Results</button>
             </div>
             <div class="completion-next">
                 <h3>Next Steps</h3>
@@ -239,4 +242,28 @@ if (confettiFn) {
         </div>
     `;
     container.classList.add('unlocked');
+
+    // Share results: native share sheet where available, clipboard on desktop.
+    const shareBtn = container.querySelector('#shareResultsBtn');
+    if (shareBtn) {
+        shareBtn.addEventListener('click', async () => {
+            const shareText = `I cracked the case in ${timeString}! Can you find the Absent Professor? ${window.location.href}`;
+            try {
+                if (navigator.share) {
+                    await navigator.share({
+                        title: 'The Case of the Absent Professor',
+                        text: shareText
+                    });
+                } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(shareText);
+                    shareBtn.textContent = '✅ Copied to Clipboard!';
+                    setTimeout(() => {
+                        shareBtn.textContent = '📤 Share Results';
+                    }, 2000);
+                }
+            } catch (e) {
+                /* Share cancelled or unavailable – fail silently. */
+            }
+        });
+    }
 }
