@@ -216,8 +216,194 @@ function scheduleNextTexture() {
     }, delay);
 }
 
+// ---------- Impressionistic Foley ----------
+// Every texture is a one-shot fed into the shared chime delay, so it arrives
+// 0.4s away with a short room tail. Each peaks at TEXTURE_VOLUME, matching the
+// original chime, and none outlive their own stop() + onended cleanup.
+const TEXTURE_PLAYERS = [
+    playPageTurn,
+    playKeyboardTyping,
+    playDistantSiren,
+    playCreak,
+    playCough,
+    playChime
+];
+
 function playTexture() {
-    if (!audioCtx || !ambientGain || !chimeDelay) return;
+    if (!isTextureReady()) return;
+    const pick = TEXTURE_PLAYERS[Math.floor(Math.random() * TEXTURE_PLAYERS.length)];
+    pick();
+}
+
+function isTextureReady() {
+    return !!(audioCtx && ambientGain && chimeDelay);
+}
+
+// Frees a one-shot's nodes once its source has finished sounding.
+function freeWhenDone(source, nodes) {
+    source.onended = function () {
+        nodes.forEach(disconnectQuietly);
+    };
+}
+
+// A quick paper rustle: 0.2s of hiss, high-passed so only the crackle remains.
+function playPageTurn() {
+    if (!isTextureReady()) return;
+
+    const now = audioCtx.currentTime;
+    const src = audioCtx.createBufferSource();
+    src.buffer = createWhiteNoiseBuffer(0.2);
+
+    const hp = audioCtx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 1500;
+
+    const env = audioCtx.createGain();
+    env.gain.setValueAtTime(0, now);
+    env.gain.linearRampToValueAtTime(TEXTURE_VOLUME, now + 0.05);
+    env.gain.linearRampToValueAtTime(0, now + 0.2);
+
+    src.connect(hp);
+    hp.connect(env);
+    env.connect(chimeDelay);
+
+    src.start(now);
+    src.stop(now + 0.2);
+    freeWhenDone(src, [src, hp, env]);
+}
+
+// Four to six keystrokes: short triangle blips spaced 50ms apart.
+function playKeyboardTyping() {
+    if (!isTextureReady()) return;
+
+    const now = audioCtx.currentTime;
+    const blips = 4 + Math.floor(Math.random() * 3);
+
+    for (let i = 0; i < blips; i++) {
+        const startAt = now + i * 0.05;
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1000, startAt);
+
+        env.gain.setValueAtTime(0, startAt);
+        env.gain.linearRampToValueAtTime(TEXTURE_VOLUME, startAt + 0.002);
+        env.gain.linearRampToValueAtTime(0, startAt + 0.02);
+
+        osc.connect(env);
+        env.connect(chimeDelay);
+        osc.start(startAt);
+        osc.stop(startAt + 0.025);
+        freeWhenDone(osc, [osc, env]);
+    }
+}
+
+// A far-off siren: sine sweeping 400 → 600 → 400 Hz behind an 800 Hz lowpass,
+// with a three-second fade-in / hold / fade-out.
+function playDistantSiren() {
+    if (!isTextureReady()) return;
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const lp = audioCtx.createBiquadFilter();
+    const env = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(400, now);
+    osc.frequency.linearRampToValueAtTime(600, now + 1.5);
+    osc.frequency.linearRampToValueAtTime(400, now + 3);
+
+    lp.type = 'lowpass';
+    lp.frequency.value = 800;
+    lp.Q.value = 1;
+
+    env.gain.setValueAtTime(0, now);
+    env.gain.linearRampToValueAtTime(TEXTURE_VOLUME, now + 1);
+    env.gain.setValueAtTime(TEXTURE_VOLUME, now + 2);
+    env.gain.linearRampToValueAtTime(0, now + 3);
+
+    osc.connect(lp);
+    lp.connect(env);
+    env.connect(chimeDelay);
+    osc.start(now);
+    osc.stop(now + 3.05);
+    freeWhenDone(osc, [osc, lp, env]);
+}
+
+// A door/chair creak: 80 → 60 Hz sawtooth under a 300 Hz lowpass, plus a
+// whisper of bright noise for the friction the lowpass would filter away.
+function playCreak() {
+    if (!isTextureReady()) return;
+
+    const now = audioCtx.currentTime;
+
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(80, now);
+    osc.frequency.exponentialRampToValueAtTime(60, now + 0.8);
+
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 300;
+    lp.Q.value = 1;
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = createWhiteNoiseBuffer(0.8);
+
+    const frictionFilter = audioCtx.createBiquadFilter();
+    frictionFilter.type = 'highpass';
+    frictionFilter.frequency.value = 900;
+
+    const frictionGain = audioCtx.createGain();
+    frictionGain.gain.value = TEXTURE_VOLUME * 0.2;
+
+    const env = audioCtx.createGain();
+    env.gain.setValueAtTime(0, now);
+    env.gain.linearRampToValueAtTime(TEXTURE_VOLUME, now + 0.2);
+    env.gain.linearRampToValueAtTime(0, now + 0.8);
+
+    osc.connect(lp);
+    lp.connect(env);
+    noise.connect(frictionFilter);
+    frictionFilter.connect(frictionGain);
+    frictionGain.connect(env);
+    env.connect(chimeDelay);
+
+    osc.start(now);
+    noise.start(now);
+    osc.stop(now + 0.8);
+    noise.stop(now + 0.8);
+    freeWhenDone(osc, [osc, lp, noise, frictionFilter, frictionGain, env]);
+}
+
+// A muffled cough: a 0.15s band-passed noise burst with an instant attack.
+function playCough() {
+    if (!isTextureReady()) return;
+
+    const now = audioCtx.currentTime;
+    const src = audioCtx.createBufferSource();
+    src.buffer = createWhiteNoiseBuffer(0.15);
+
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 500;
+    bp.Q.value = 1;
+
+    const env = audioCtx.createGain();
+    env.gain.setValueAtTime(TEXTURE_VOLUME, now);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+
+    src.connect(bp);
+    bp.connect(env);
+    env.connect(chimeDelay);
+    src.start(now);
+    src.stop(now + 0.15);
+    freeWhenDone(src, [src, bp, env]);
+}
+
+function playChime() {
+    if (!isTextureReady()) return;
 
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
@@ -234,12 +420,7 @@ function playTexture() {
     env.connect(chimeDelay);
     osc.start(now);
     osc.stop(now + 2.05);
-
-    // One-shot nodes leave the graph as soon as their envelope has finished.
-    osc.onended = function () {
-        try { osc.disconnect(); } catch (e) { /* already gone */ }
-        try { env.disconnect(); } catch (e) { /* already gone */ }
-    };
+    freeWhenDone(osc, [osc, env]);
 }
 
 function stopAmbient() {
