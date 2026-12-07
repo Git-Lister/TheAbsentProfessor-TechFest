@@ -1645,3 +1645,33 @@ body.high-contrast #lockboxContainer .share-btn {
 body.high-contrast #lockboxContainer .badge-logo {
     filter: invert(1);
 }
+
+/* ---------- SHARE TOAST ---------- */
+.share-toast {
+    position: fixed;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #2c241a 0%, #1e1812 100%);
+    border: 2px solid var(--accent-gold);
+    color: var(--accent-gold);
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 999999;
+    pointer-events: none;
+    text-align: center;
+}
+
+.share-toast.show {
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+body.high-contrast #shareToast {
+    background: #e9ecef !important;
+    border-color: #1e2a3a !important;
+    color: #1e2a3a !important;
+}

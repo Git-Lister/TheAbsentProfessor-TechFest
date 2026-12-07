@@ -251,11 +251,18 @@ if (confettiFn) {
     `;
     container.classList.add('unlocked');
 
+    // Lives on <body> so it can overlay everything; guarded so a re-render
+    // cannot stack duplicate ids.
+    if (!document.getElementById('shareToast')) {
+        document.body.insertAdjacentHTML('beforeend',
+            '<div id="shareToast" class="share-toast">📋 Case details copied to clipboard!</div>');
+    }
+
     // Share results: native share sheet where available, clipboard on desktop.
     const shareBtn = container.querySelector('#shareResultsBtn');
     if (shareBtn) {
         shareBtn.addEventListener('click', async () => {
-            const shareText = `I cracked the case in ${timeString}! Can you find the Absent Professor? ${window.location.href}`;
+            const shareText = `Case closed in ${timeString}! 🕵️‍♂️ I just solved The Case of the Absent Professor. Can you beat my record? 📚 ${window.location.href}`;
             try {
                 if (navigator.share) {
                     await navigator.share({
@@ -264,10 +271,11 @@ if (confettiFn) {
                     });
                 } else if (navigator.clipboard && navigator.clipboard.writeText) {
                     await navigator.clipboard.writeText(shareText);
-                    shareBtn.textContent = '✅ Copied to Clipboard!';
-                    setTimeout(() => {
-                        shareBtn.textContent = '📤 Share Results';
-                    }, 2000);
+                    const toast = document.getElementById('shareToast');
+                    if (toast) {
+                        toast.classList.add('show');
+                        setTimeout(() => toast.classList.remove('show'), 3000);
+                    }
                 }
             } catch (e) {
                 /* Share cancelled or unavailable – fail silently. */
