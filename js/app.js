@@ -152,6 +152,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Start Quest Button - Opens the story introduction (name is collected at the end)
     startBtn.addEventListener('click', () => {
+        // The ambience starts on this first interaction, not after the name step.
+        if (typeof startAmbient === 'function') startAmbient();
         teamEntryScreen.style.display = 'none';
 
         // Story modal setup
@@ -204,7 +206,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (beginBtn) beginBtn.setAttribute('data-no-sfx', 'true');
     beginBtn.addEventListener('click', () => {
         playSfx('start');
-        if (typeof startAmbient === 'function') startAmbient();
         const nameInput = document.getElementById('initialTeamName');
         const nameError = document.getElementById('nameError');
         const teamName = nameInput.value.trim();

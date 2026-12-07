@@ -48,9 +48,9 @@ const DRONE_LOWPASS_HZ = 200;
 
 const CHIME_DELAY_SECONDS = 0.4;
 const CHIME_FEEDBACK = 0.3;
-const TEXTURE_VOLUME = 0.1;
-const TEXTURE_MIN_DELAY_MS = 8000;
-const TEXTURE_MAX_DELAY_MS = 18000;
+const TEXTURE_VOLUME = 0.8;
+const TEXTURE_MIN_DELAY_MS = 5000;
+const TEXTURE_MAX_DELAY_MS = 12000;
 
 function startAmbient() {
     if (isAmbientPlaying) return;
@@ -232,6 +232,7 @@ const TEXTURE_PLAYERS = [
 function playTexture() {
     if (!isTextureReady()) return;
     const pick = TEXTURE_PLAYERS[Math.floor(Math.random() * TEXTURE_PLAYERS.length)];
+    console.log('Foley triggered:', pick.name);
     pick();
 }
 
@@ -299,8 +300,9 @@ function playKeyboardTyping() {
     }
 }
 
-// A far-off siren: sine sweeping 400 → 600 → 400 Hz behind an 800 Hz lowpass,
-// with a three-second fade-in / hold / fade-out.
+// A far-off siren: triangle sweeping 400 → 600 → 400 Hz behind a 450 Hz lowpass
+// so its harmonics are stripped, leaving a muffled, distant wail. Three-second
+// fade-in / hold / fade-out.
 function playDistantSiren() {
     if (!isTextureReady()) return;
 
@@ -309,13 +311,13 @@ function playDistantSiren() {
     const lp = audioCtx.createBiquadFilter();
     const env = audioCtx.createGain();
 
-    osc.type = 'sine';
+    osc.type = 'triangle';
     osc.frequency.setValueAtTime(400, now);
     osc.frequency.linearRampToValueAtTime(600, now + 1.5);
     osc.frequency.linearRampToValueAtTime(400, now + 3);
 
     lp.type = 'lowpass';
-    lp.frequency.value = 800;
+    lp.frequency.value = 450;
     lp.Q.value = 1;
 
     env.gain.setValueAtTime(0, now);
@@ -388,10 +390,10 @@ function playCough() {
     const bp = audioCtx.createBiquadFilter();
     bp.type = 'bandpass';
     bp.frequency.value = 500;
-    bp.Q.value = 1;
+    bp.Q.value = 0.7;
 
     const env = audioCtx.createGain();
-    env.gain.setValueAtTime(TEXTURE_VOLUME, now);
+    env.gain.setValueAtTime(TEXTURE_VOLUME * 1.5, now);
     env.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
 
     src.connect(bp);
