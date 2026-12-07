@@ -1454,12 +1454,23 @@ button,
     background: rgba(0, 0, 0, 0.4);
     text-decoration: underline;
 }
+/* Scoped to outrank `.completion-next p` so the gold colour actually applies. */
+.completion-next .know-more {
+    margin: 0 0 12px;
+    text-align: center;
+    font-size: 1rem;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
 
 /* High contrast overrides */
 body.high-contrast #lockboxContainer .completion-next h3,
 body.high-contrast #lockboxContainer .completion-next p,
 body.high-contrast #lockboxContainer .completion-next a,
-body.high-contrast #lockboxContainer .completion-next span {
+body.high-contrast #lockboxContainer .completion-next span,
+body.high-contrast #lockboxContainer .completion-next .know-more,
+body.high-contrast #lockboxContainer .completion-next .know-more strong {
     color: #1e2a3a !important;
 }
 body.high-contrast #lockboxContainer .next-link {
@@ -1493,10 +1504,22 @@ body.high-contrast #lockboxContainer .next-link {
     justify-content: center;
     gap: 10px;
     margin-bottom: 15px;
+    /* Clear the absolutely-positioned crest so it cannot cover the icon or name. */
+    padding-top: 48px;
 }
 
 .badge-icon {
     font-size: 2rem;
+}
+
+.badge-logo {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    width: 50px;
+    height: auto;
+    opacity: 0.85;
+    z-index: 10;
 }
 
 .badge-header h3 {
@@ -1561,4 +1584,8 @@ body.high-contrast #lockboxContainer .detective-badge p {
 body.high-contrast #lockboxContainer .share-btn {
     background: #1e2a3a !important;
     color: #e9ecef !important;
+}
+/* The crest is white artwork, so flip it on the light high-contrast badge. */
+body.high-contrast #lockboxContainer .badge-logo {
+    filter: invert(1);
 }
