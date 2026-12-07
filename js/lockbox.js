@@ -258,28 +258,70 @@ if (confettiFn) {
             '<div id="shareToast" class="share-toast">📋 Case details copied to clipboard!</div>');
     }
 
-    // Share results: native share sheet where available, clipboard on desktop.
-    const shareBtn = container.querySelector('#shareResultsBtn');
-    if (shareBtn) {
-        shareBtn.addEventListener('click', async () => {
-            const shareText = `Case closed in ${timeString}! 🕵️‍♂️ I just solved The Case of the Absent Professor. Can you beat my record? 📚 ${window.location.href}`;
+    // Custom share modal, also on <body>. Created once and reused, so its
+    // handlers persist across re-renders and always read the live field values.
+    if (!document.getElementById('shareModalOverlay')) {
+        document.body.insertAdjacentHTML('beforeend', `
+            <div id="shareModalOverlay" class="share-modal-overlay">
+                <div class="share-modal-content">
+                    <button class="share-modal-close" aria-label="Close share modal">&times;</button>
+                    <h3>Share Your Success</h3>
+                    <p>Send this to a classmate or colleague:</p>
+                    <textarea id="shareTextArea" readonly></textarea>
+                    <div class="share-actions">
+                        <button id="copyShareBtn" class="share-action-btn copy-btn">📋 Copy Link</button>
+                        <a id="whatsappShareBtn" class="share-action-btn whatsapp-btn" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+                    </div>
+                </div>
+            </div>
+        `);
+
+        const overlay = document.getElementById('shareModalOverlay');
+        const closeShareModal = () => overlay.classList.remove('show');
+
+        overlay.querySelector('.share-modal-close').addEventListener('click', closeShareModal);
+        // Only a click on the backdrop itself closes it, not one inside the panel.
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeShareModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlay.classList.contains('show')) closeShareModal();
+        });
+
+        document.getElementById('copyShareBtn').addEventListener('click', async () => {
             try {
-                if (navigator.share) {
-                    await navigator.share({
-                        title: 'The Case of the Absent Professor',
-                        text: shareText
-                    });
-                } else if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(shareText);
-                    const toast = document.getElementById('shareToast');
-                    if (toast) {
-                        toast.classList.add('show');
-                        setTimeout(() => toast.classList.remove('show'), 3000);
-                    }
-                }
+                await navigator.clipboard.writeText(document.getElementById('shareTextArea').value);
+                showShareToast();
             } catch (e) {
-                /* Share cancelled or unavailable – fail silently. */
+                /* Clipboard blocked – fail silently. */
             }
         });
     }
+
+    // Share results: fill the themed modal instead of the OS share sheet.
+    const shareBtn = container.querySelector('#shareResultsBtn');
+    if (shareBtn) {
+        shareBtn.addEventListener('click', () => {
+            const shareText = `Case closed in ${timeString}! 🕵️‍♂️ I just solved The Case of the Absent Professor. Can you beat my record? 📚 ${window.location.href}`;
+            const overlay = document.getElementById('shareModalOverlay');
+            if (!overlay) return;
+
+            document.getElementById('shareTextArea').value = shareText;
+            document.getElementById('whatsappShareBtn').href =
+                `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+            overlay.classList.add('show');
+        });
+    }
+}
+
+let shareToastTimer = null;
+
+// Slides the clipboard toast up; shared with the modal's Copy button.
+function showShareToast() {
+    const toast = document.getElementById('shareToast');
+    if (!toast) return;
+
+    toast.classList.add('show');
+    clearTimeout(shareToastTimer);
+    shareToastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
 }

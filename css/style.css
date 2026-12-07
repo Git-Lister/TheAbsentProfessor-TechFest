@@ -1652,6 +1652,8 @@ body.high-contrast #lockboxContainer .badge-logo {
     bottom: -100px;
     left: 50%;
     transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 32px);
     background: linear-gradient(135deg, #2c241a 0%, #1e1812 100%);
     border: 2px solid var(--accent-gold);
     color: var(--accent-gold);
@@ -1674,4 +1676,136 @@ body.high-contrast #shareToast {
     background: #e9ecef !important;
     border-color: #1e2a3a !important;
     color: #1e2a3a !important;
+}
+
+/* ---------- CUSTOM SHARE MODAL ---------- */
+.share-modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999998;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+
+.share-modal-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.share-modal-content {
+    background: linear-gradient(135deg, #2c241a 0%, #1e1812 100%);
+    border: 2px solid var(--accent-gold);
+    border-radius: 20px;
+    padding: 25px;
+    width: 90%;
+    max-width: 400px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+
+.share-modal-content h3 {
+    margin-top: 0;
+    color: var(--accent-gold);
+    text-align: center;
+}
+
+.share-modal-content p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.share-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.share-modal-close:hover {
+    color: var(--accent-gold);
+}
+
+#shareTextArea {
+    width: 100%;
+    height: 80px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid #444;
+    border-radius: 10px;
+    color: #fff;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.85rem;
+    resize: none;
+    margin-bottom: 15px;
+}
+
+.share-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.share-action-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    font-size: 0.9rem;
+    transition: transform 0.1s, opacity 0.2s;
+}
+
+.share-action-btn:active {
+    transform: scale(0.95);
+}
+
+.copy-btn {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+}
+
+.copy-btn:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.whatsapp-btn {
+    background: #25D366;
+    color: #fff;
+}
+
+.whatsapp-btn:hover {
+    background: #1EBE5D;
+}
+
+/* High contrast overrides */
+body.high-contrast .share-modal-content {
+    background: #e9ecef !important;
+    border-color: #1e2a3a !important;
+}
+body.high-contrast .share-modal-content h3,
+body.high-contrast .share-modal-content p,
+body.high-contrast .share-modal-close {
+    color: #1e2a3a !important;
+}
+body.high-contrast #shareTextArea {
+    background: #fff !important;
+    color: #1e2a3a !important;
+    border-color: #1e2a3a !important;
+}
+body.high-contrast .copy-btn {
+    background: #1e2a3a !important;
+    color: #fff !important;
 }
