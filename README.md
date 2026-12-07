@@ -4,7 +4,7 @@
 
 Five puzzles reveal the numbers needed to open Professor Al Beback's lockbox. The build is designed for a single player, but works just as well for a small group sharing one screen.
 
-Built by **Mark Burgess** and **David Haigh** (MMU Library).
+Original escape room design by **Mark Burgess**. Maintained by **David Haigh** ([@Git-Lister](https://github.com/Git-Lister)).
 
 ---
 
@@ -32,17 +32,15 @@ Opening `index.html` directly as a `file://` URL will not work.
 2. Read through the short story introduction.
 3. Solve the five puzzles. Each solved puzzle adds its answer to the lockbox grid.
 4. Work out the five-digit combination and enter it on the lockbox dials.
-5. The completion screen shows:
+5. The completion screen shows a personalised **Detective Badge** with your name and completion time, a **Share Results** button, and a **Next Steps** section linking to:
 
-   - Safe Unlocked
-   - Case Solved
-   - Pat yourself on the back
-   - Great work, detective.
-   - Your time: `Nm Ns`
+   - the Virtual Library Tour
+   - MMU Library Search
+   - your Reading Lists
 
 Progress is saved in the browser's `localStorage` under `absent_`. Refreshing the page resumes the saved game, including a completed lockbox. The reset control clears that saved progress and returns to the entry screen.
 
-Nothing is sent to a server. The game does not record or submit a completion anywhere.
+Nothing is sent to a server. The Share button uses the browser's native `navigator.share` API (or clipboard fallback) and does not transmit data anywhere.
 
 ---
 
@@ -72,10 +70,9 @@ The third character of each answer in display order happens to produce `78227`:
 
 ### Configuration notes
 
-- Puzzles 1–3 currently hardcode their accepted answers in `js/puzzles.js`. Changing `expectedAnswer` for those puzzles in `data/config.json` will not change what they accept. This is a known consistency issue for a later pass.
+- Puzzles 1–3 intentionally hardcode their accepted answers in `js/puzzles.js` for this build. Changing `expectedAnswer` for those puzzles in `data/config.json` will not change what they accept. This is a known consistency issue for a later refactor.
 - Puzzle 4 reads its expected answer from `data/config.json`.
-- Puzzle 5 reads its expected answer from `data/config.json`.
-- The Tech Fest reading-list URL has not been supplied. Puzzle 5 currently keeps the existing reading-list URL, title, and answer `6471` until the owner provides the new URL.
+- Puzzle 5 reads its expected answer from `data/config.json` and points to the Tech Fest Talis reading list (`63f6fcb5-c4be-4f42-bd5b-d10020a83fc4`).
 
 ---
 
@@ -93,12 +90,18 @@ TheAbsentProfessor-TechFest/
 │   ├── config.js
 │   ├── storage.js
 │   ├── puzzles.js
-│   └── lockbox.js
+│   ├── lockbox.js
+│   ├── audio.js
+│   └── ambient.js
 ├── images/
 ├── prompts/
-│   └── tranche-01/
-│       └── 01-tranche-1-prompt.md
+│   ├── tranche-01/
+│   ├── tranche-02/
+│   ├── tranche-03/
+│   ├── tranche-04/
+│   └── tranche-05/
 ├── favicon.png
+├── LICENSE
 └── README.md
 ```
 
@@ -111,6 +114,7 @@ There is no build step, package manager, framework, or automated test suite.
 - A high-contrast toggle is available in the game UI.
 - The choice is stored separately in `localStorage` and survives a game reset.
 - Puzzle modals and the story use the existing responsive layout in `css/style.css`.
+- Mobile safe-area insets and scroll-locking are applied to modals and floating controls.
 
 ---
 
@@ -123,23 +127,27 @@ Deploy the repository root as a static site. For GitHub Pages:
 3. Select the agreed branch and the `/ (root)` folder.
 4. Verify the published URL on desktop and mobile.
 
-Do not publish until the rights and licensing question below is resolved.
-
 ---
 
-## ⚖️ Rights and licensing
+## ⚖️ Licence
 
-The inherited README contained conflicting statements:
+The **source code** in this repository is licensed under the **MIT License**. See the `LICENSE` file for the full text.
 
-“© 2026 Manchester Metropolitan University. All rights reserved. Not currently licensed for redistribution.”
+**MMU-specific content is not covered by the MIT License.** This includes, but is not limited to, the MMU logo (`images/mmu-logo.png`), the story text, puzzle narratives, and any branding or copy that identifies Manchester Metropolitan University. Those elements remain the property of the University and are provided for the purpose of this event build only. If you reuse the code structure, replace the MMU-specific content with your own.
 
-That conflict is unresolved. No licence has been selected for this event build. Do not publish, redistribute, or add a licence until the owner and the institution confirm the rights position.
+This project is not an official MMU software release. It is an event build maintained by Library staff.
 
 ---
 
 ## 🙏 Credits
 
-- Original game design: Mark Burgess, Academic Liaison Librarian, MMU Library
-- Digital development: David Haigh, Library Services and Discovery Adviser, MMU Library
+- Original game design: **Mark Burgess**, Academic Liaison Librarian, MMU Library
+- Digital development and maintenance: **David Haigh**, Library Services and Discovery Adviser, MMU Library ([@Git-Lister](https://github.com/Git-Lister))
 
-© 2026 Manchester Metropolitan University. All rights reserved.
+---
+
+## Maintainers
+
+- **David Haigh** — [@Git-Lister](https://github.com/Git-Lister)
+
+
