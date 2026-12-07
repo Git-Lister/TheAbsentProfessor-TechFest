@@ -36,6 +36,8 @@ let noirTimeout = null;
 let noirCrackleTimeout = null;
 let noirBeatCount = 0;
 let noirChordIndex = 0;
+let noirWarbleLfo = null;
+let noirWarbleDepth = null;
 
 const AMBIENT_LEVEL = 0.04;              // master bus ceiling, never exceeded
 const AMBIENT_FADE_IN_SECONDS = 3;
@@ -437,16 +439,16 @@ function playChime() {
 }
 
 // ---------- Layer 5: Distant Noir Radio ----------
-// A fixed C-minor blues progression played as a steady "investigative plod"
-// (~50 BPM): plucked bass + a soft footstep pulse on every beat, with a
-// short chord "stab" on beats 1 and 5 of each 8-beat bar. The whole layer is
-// squeezed through a low-passed "radio speaker" (noirFilter) so it sits far
-// away and muffled under the rest of the mix.
+// A fixed, melancholic progression (Cm9 / Fm9 / Abmaj7 / G7sus4) played as a
+// steady 4-beat march at 60 BPM: plucked bass + a soft footstep pulse, with
+// FM-synthesis "vibraphone" chords on the off-beats. Slight tape warble and
+// timing/volume jitter keep it feeling human. The whole layer is squeezed
+// through a low-passed "radio speaker" (noirFilter) so it sits far away.
 const NOIR_CHORDS = [
-    { name: 'Cm7', bass: 65.41, chord: [130.81, 155.56, 196.00, 233.08] },
-    { name: 'Ab7', bass: 51.91, chord: [103.83, 130.81, 155.56, 207.65] },
-    { name: 'Fm7', bass: 87.31, chord: [174.61, 207.65, 261.63, 311.13] },
-    { name: 'G7',  bass: 98.00, chord: [196.00, 246.94, 293.66, 349.23] }
+    { name: 'Cm9',     bass: 65.41, chord: [130.81, 155.56, 196.00, 233.08, 293.66] },
+    { name: 'Fm9',     bass: 87.31, chord: [174.61, 207.65, 261.63, 311.13, 392.00] },
+    { name: 'Abmaj7',  bass: 51.91, chord: [103.83, 130.81, 155.56, 196.00] },
+    { name: 'G7sus4',  bass: 98.00, chord: [196.00, 261.63, 293.66, 349.23] }
 ];
 
 function isNoirReady() {
@@ -467,19 +469,31 @@ function startNoirRadio() {
     noirGain.connect(noirFilter);
     noirFilter.connect(ambientGain);
 
+    // Tape warble: a slow LFO nudges the detune of the bass/vibe oscillators
+    // so the notes drift slightly in and out of tune.
+    noirWarbleLfo = audioCtx.createOscillator();
+    noirWarbleLfo.type = 'sine';
+    noirWarbleLfo.frequency.value = 0.4;
+    noirWarbleDepth = audioCtx.createGain();
+    noirWarbleDepth.gain.value = 5;
+    noirWarbleLfo.connect(noirWarbleDepth);
+    noirWarbleLfo.start();
+
     noirBeatCount = 0;
     noirChordIndex = 0;
     scheduleNoirSequence();
     playVinylCrackle();
 }
 
-// A plucked upright-bass note: triangle, low-passed, quick attack, short decay.
-function playNoirBass(freq, startAt) {
+// A plucked upright-bass note: triangle + a tiny noise "pluck" on the attack.
+function playNoirBass(freq, startAt, level) {
     if (!isNoirReady()) return;
+    const lvl = (level === undefined ? 1 : level);
 
     const osc = audioCtx.createOscillator();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(freq, startAt);
+    if (noirWarbleDepth) noirWarbleDepth.connect(osc.detune);
 
     const lp = audioCtx.createBiquadFilter();
     lp.type = 'lowpass';
@@ -487,69 +501,114 @@ function playNoirBass(freq, startAt) {
 
     const env = audioCtx.createGain();
     env.gain.setValueAtTime(0, startAt);
-    env.gain.linearRampToValueAtTime(1.0, startAt + 0.02);
+    env.gain.linearRampToValueAtTime(0.8 * lvl, startAt + 0.01);
     env.gain.exponentialRampToValueAtTime(0.001, startAt + 0.4);
 
     osc.connect(lp);
     lp.connect(env);
     env.connect(noirGain);
 
+    // Finger-pluck transient: a tiny burst of white noise on the attack.
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = createWhiteNoiseBuffer(0.05);
+    const noiseEnv = audioCtx.createGain();
+    noiseEnv.gain.setValueAtTime(0.15 * lvl, startAt);
+    noiseEnv.gain.exponentialRampToValueAtTime(0.001, startAt + 0.03);
+    noise.connect(noiseEnv);
+    noiseEnv.connect(noirGain);
+
     osc.start(startAt);
     osc.stop(startAt + 0.45);
-    freeWhenDone(osc, [osc, lp, env]);
+    noise.start(startAt);
+    noise.stop(startAt + 0.05);
+
+    osc.onended = function () {
+        try { if (noirWarbleDepth) noirWarbleDepth.disconnect(osc.detune); } catch (e) { /* gone */ }
+        [osc, lp, env, noise, noiseEnv].forEach(disconnectQuietly);
+    };
 }
 
-// A short chord "stab": triangle voices through a shared lowpass, 1.5s total
-// (0.2s attack, 0.5s hold, 0.8s release).
-function playNoirChord(freqs, startAt) {
+// A vibraphone-like FM "ping": sine carrier modulated by a 4x sine. The FM
+// depth spikes then decays, giving a metallic strike with a fast attack.
+function playNoirVibe(freqs, startAt, level) {
     if (!isNoirReady()) return;
+    const lvl = (level === undefined ? 1 : level);
 
     const lp = audioCtx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 600;
+    lp.frequency.value = 1500;
+
+    const voices = freqs.map(freq => {
+        const carrier = audioCtx.createOscillator();
+        carrier.type = 'sine';
+        carrier.frequency.setValueAtTime(freq, startAt);
+        if (noirWarbleDepth) noirWarbleDepth.connect(carrier.detune);
+
+        const modulator = audioCtx.createOscillator();
+        modulator.type = 'sine';
+        modulator.frequency.setValueAtTime(freq * 4, startAt);
+
+        const modGain = audioCtx.createGain();
+        modGain.gain.setValueAtTime(0, startAt);
+        modGain.gain.linearRampToValueAtTime(200, startAt + 0.01);
+        modGain.gain.linearRampToValueAtTime(0, startAt + 0.11);
+
+        const carGain = audioCtx.createGain();
+        carGain.gain.setValueAtTime(0, startAt);
+        carGain.gain.linearRampToValueAtTime(0.3 * lvl, startAt + 0.01);
+        carGain.gain.exponentialRampToValueAtTime(0.001, startAt + 1.5);
+
+        modulator.connect(modGain);
+        modGain.connect(carrier.frequency);
+        carrier.connect(carGain);
+        carGain.connect(lp);
+
+        carrier.start(startAt);
+        modulator.start(startAt);
+        carrier.stop(startAt + 1.55);
+        modulator.stop(startAt + 0.15);
+
+        return { carrier, modulator, modGain, carGain };
+    });
+
+    lp.connect(noirGain);
+
+    // The last voice ends last, so it also takes every node down with it.
+    const last = voices[voices.length - 1];
+    last.carrier.onended = function () {
+        voices.forEach(v => {
+            try { if (noirWarbleDepth) noirWarbleDepth.disconnect(v.carrier.detune); } catch (e) { /* gone */ }
+            [v.carrier, v.modulator, v.modGain, v.carGain].forEach(disconnectQuietly);
+        });
+        disconnectQuietly(lp);
+    };
+}
+
+// A soft low "footstep" thump: triangle through a lowpass, quick decay.
+function playNoirPulse(startAt, level) {
+    if (!isNoirReady()) return;
+    const lvl = (level === undefined ? 1 : level);
+
+    const osc = audioCtx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(60, startAt);
+
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 150;
 
     const env = audioCtx.createGain();
     env.gain.setValueAtTime(0, startAt);
-    env.gain.linearRampToValueAtTime(0.6, startAt + 0.2);
-    env.gain.setValueAtTime(0.6, startAt + 0.7);
-    env.gain.linearRampToValueAtTime(0, startAt + 1.5);
+    env.gain.linearRampToValueAtTime(0.5 * lvl, startAt + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.001, startAt + 0.15);
 
+    osc.connect(lp);
     lp.connect(env);
     env.connect(noirGain);
 
-    const oscs = freqs.map(freq => {
-        const osc = audioCtx.createOscillator();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, startAt);
-        osc.connect(lp);
-        osc.start(startAt);
-        osc.stop(startAt + 1.5);
-        return osc;
-    });
-
-    // The last voice ends last, so it also takes the shared nodes down with it.
-    freeWhenDone(oscs[oscs.length - 1], oscs.concat([lp, env]));
-}
-
-// A soft low "footstep" thump on every beat: 60 Hz sine, quick attack, fast decay.
-function playNoirPulse(startAt) {
-    if (!isNoirReady()) return;
-
-    const osc = audioCtx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(60, startAt);
-
-    const env = audioCtx.createGain();
-    env.gain.setValueAtTime(0, startAt);
-    env.gain.linearRampToValueAtTime(0.4, startAt + 0.01);
-    env.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.1);
-
-    osc.connect(env);
-    env.connect(noirGain);
-
     osc.start(startAt);
-    osc.stop(startAt + 0.12);
-    freeWhenDone(osc, [osc, env]);
+    osc.stop(startAt + 0.2);
+    freeWhenDone(osc, [osc, lp, env]);
 }
 
 // Sparse vinyl ticks: a self-rescheduling loop of tiny noise bursts.
@@ -578,29 +637,34 @@ function playVinylCrackle() {
 function scheduleNoirSequence() {
     if (!isNoirReady()) return;
 
+    const jitter = () => (Math.random() * 0.03) - 0.015;   // ±15ms human timing
+    const level = () => 0.8 + Math.random() * 0.4;         // 0.8–1.2 velocity
+
     const chord = NOIR_CHORDS[noirChordIndex];
-    const now = audioCtx.currentTime;
-    const beatInBar = (noirBeatCount % 8) + 1;   // 1..8
+    const beatInBar = (noirBeatCount % 4) + 1;             // 1..4
+    // Jitter can dip below zero right at context start, which AudioParam rejects.
+    const startAt = Math.max(0, audioCtx.currentTime + jitter());
 
-    // Bass on every beat, alternating root (odd beats) and fifth (even beats).
-    playNoirBass((beatInBar % 2 === 1) ? chord.bass : chord.bass * 1.5, now);
-
-    // Soft footstep thump on every beat.
-    playNoirPulse(now);
-
-    // Chord stab on beats 1 and 5 of each 8-beat bar.
-    if (beatInBar === 1 || beatInBar === 5) {
-        playNoirChord(chord.chord, now);
+    // A steady 4-beat march: bass (root) + pulse, vibe, bass (fifth), vibe.
+    if (beatInBar === 1) {
+        playNoirBass(chord.bass, startAt, level());
+        playNoirPulse(startAt, level());
+    } else if (beatInBar === 2) {
+        playNoirVibe(chord.chord, startAt, level());
+    } else if (beatInBar === 3) {
+        playNoirBass(chord.bass * 1.5, startAt, level());
+    } else {
+        playNoirVibe(chord.chord, startAt, level());
     }
 
     if (beatInBar === 1) console.log('Noir chord:', chord.name);
 
     noirBeatCount++;
-    if (noirBeatCount % 8 === 0) {
+    if (noirBeatCount % 4 === 0) {
         noirChordIndex = (noirChordIndex + 1) % NOIR_CHORDS.length;
     }
 
-    noirTimeout = setTimeout(scheduleNoirSequence, 1200);
+    noirTimeout = setTimeout(scheduleNoirSequence, 1000);
 }
 
 function stopAmbient() {
@@ -643,10 +707,10 @@ function stopAmbient() {
 
 function collectAmbientNodes() {
     return {
-        sources: [roomSource, windSource, windLfo, droneOsc1, droneOsc2, droneLfo],
+        sources: [roomSource, windSource, windLfo, droneOsc1, droneOsc2, droneLfo, noirWarbleLfo],
         others: [roomFilter, roomGain, windFilter, windGain, windLfoScale,
                  droneFilter, droneGain, droneLfoScale, chimeDelay, chimeFeedback,
-                 noirGain, noirFilter]
+                 noirGain, noirFilter, noirWarbleDepth]
     };
 }
 
@@ -656,6 +720,7 @@ function clearAmbientRefs() {
     droneOsc1 = droneOsc2 = droneFilter = droneGain = droneLfo = droneLfoScale = null;
     chimeDelay = chimeFeedback = null;
     noirGain = noirFilter = null;
+    noirWarbleLfo = noirWarbleDepth = null;
 }
 
 function teardownAmbientNodes(nodes) {
