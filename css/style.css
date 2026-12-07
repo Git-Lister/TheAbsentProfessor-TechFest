@@ -97,7 +97,8 @@ h1 {
 }
 
 .detective-name-display {
-    font-size: 1.4rem;
+    font-size: 1.3rem;
+    font-weight: 700;
     display: flex;
     align-items: baseline;
     gap: 8px;
@@ -105,16 +106,16 @@ h1 {
 
 .detective-label {
     color: var(--text-secondary);
-    font-weight: normal;
-    font-size: 1rem;
+    font-weight: 700;
+    font-size: 1.1rem;
     text-transform: uppercase;
     letter-spacing: 1px;
 }
 
 .detective-name {
     color: var(--accent-gold);
-    font-weight: bold;
-    font-family: monospace; /* Gives it a distinct, typed-on-a-case-file look */
+    font-weight: 700;
+    font-family: inherit;
     text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
 }
 
