@@ -1495,16 +1495,19 @@ body.high-contrast #lockboxContainer .next-link {
 }
 
 /* ---------- DETECTIVE BADGE ---------- */
-.detective-badge {
-    background: linear-gradient(135deg, #2c241a 0%, #1e1812 100%);
-    border: 2px solid var(--accent-gold);
-    border-radius: 20px;
-    padding: 20px;
-    margin: 20px 0;
-    box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+/* An element with clip-path clips every descendant, including one positioned
+   above its top edge — so the lanyard clip lives on this wrapper, outside the
+   clipped shield, and can still overhang it. */
+.badge-wrap {
     position: relative;
-    /* Visible so the lanyard clip can sit above the top edge. */
-    overflow: visible;
+    margin: 20px 0;
+}
+
+.detective-badge {
+    background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+    clip-path: polygon(10% 0, 90% 0, 100% 15%, 100% 75%, 50% 100%, 0 75%, 0 15%);
+    padding: 4px;
+    position: relative;
 }
 
 .detective-badge::before {
@@ -1513,7 +1516,13 @@ body.high-contrast #lockboxContainer .next-link {
     top: 0; left: 0; right: 0; bottom: 0;
     background: repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(255,255,255,0.03) 28px, rgba(255,255,255,0.03) 30px);
     pointer-events: none;
-    border-radius: inherit;
+}
+
+.badge-inner {
+    background: #1e1812;
+    clip-path: polygon(10% 0, 90% 0, 100% 15%, 100% 75%, 50% 100%, 0 75%, 0 15%);
+    padding: 40px 20px 60px 20px;
+    height: 100%;
 }
 
 .badge-clip {
@@ -1534,38 +1543,23 @@ body.high-contrast #lockboxContainer .next-link {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    margin-top: 15px;
-    margin-bottom: 15px;
-    /* Clear the framed crest so it cannot cover the icon or name. */
-    padding-top: 30px;
+    margin: 0 0 2px;
+    /* Clear the crest pinned to the top-left of the shield. */
+    padding-top: 34px;
 }
 
 .badge-icon {
     font-size: 2rem;
 }
 
-.badge-logo-container {
+.badge-logo {
     position: absolute;
     top: 15px;
     left: 15px;
-    width: 45px;
-    height: 45px;
-    background: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
-    z-index: 10;
-}
-
-.badge-logo {
-    display: block;
-    width: 35px;
+    width: 50px;
     height: auto;
-    opacity: 0.85;
-    /* The asset is white artwork; flip it so it reads on the white frame. */
-    filter: invert(1);
+    z-index: 10;
+    filter: drop-shadow(0 0 3px rgba(212, 175, 55, 0.5));
 }
 
 .badge-header h3 {
@@ -1574,9 +1568,18 @@ body.high-contrast #lockboxContainer .next-link {
     font-size: 1.4rem;
 }
 
+.badge-subtitle {
+    font-size: 0.8rem;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: 5px;
+    text-align: center;
+}
+
 .badge-body {
     text-align: center;
-    margin-bottom: 20px;
+    margin: 0;
 }
 
 .badge-body p {
@@ -1621,20 +1624,24 @@ body.high-contrast #lockboxContainer .next-link {
 
 /* High contrast overrides for the badge */
 body.high-contrast #lockboxContainer .detective-badge {
+    /* The gold frame carries no meaning in high contrast; keep it as the outer
+       edge so the shield silhouette survives. */
+    background: #1e2a3a !important;
+}
+body.high-contrast #lockboxContainer .badge-inner {
     background: #e9ecef !important;
-    border-color: #1e2a3a !important;
 }
 body.high-contrast #lockboxContainer .detective-badge h3,
-body.high-contrast #lockboxContainer .detective-badge p {
+body.high-contrast #lockboxContainer .detective-badge p,
+body.high-contrast #lockboxContainer .badge-subtitle {
     color: #1e2a3a !important;
 }
 body.high-contrast #lockboxContainer .share-btn {
     background: #1e2a3a !important;
     color: #e9ecef !important;
 }
-/* Keep the crest's frame opaque: the global high-contrast rule flattens every div. */
-body.high-contrast #lockboxContainer .badge-logo-container {
-    background: #ffffff !important;
+/* The crest is white artwork, so the base rule leaves it white on the dark
+   shield; high contrast puts it on the light inner and flips it instead. */
+body.high-contrast #lockboxContainer .badge-logo {
+    filter: invert(1);
 }
-/* The crest is white artwork, so the base rule flips it for the white frame;
-   high contrast keeps the same treatment, no extra override needed. */

@@ -204,16 +204,21 @@ if (confettiFn) {
             <div class="message success" style="font-size: 1.4rem; padding: 20px;">
                 🔓 Safe Unlocked 🔓
             </div>
-            <div class="detective-badge">
+            <div class="badge-wrap">
                 <div class="badge-clip"></div>
-                <div class="badge-logo-container"><img src="images/mmu-logo.png" alt="MMU Logo" class="badge-logo"></div>
-                <div class="badge-header">
-                    <span class="badge-icon">🕵️</span>
-                    <h3>Detective ${getTeamName() || 'Anonymous'}</h3>
-                </div>
-                <div class="badge-body">
-                    <p>Case closed in</p>
-                    <p class="badge-time">${timeString}</p>
+                <div class="detective-badge">
+                    <img src="images/mmu-logo.png" alt="MMU Logo" class="badge-logo">
+                    <div class="badge-inner">
+                        <div class="badge-header">
+                            <span class="badge-icon">🕵️</span>
+                            <h3>Detective ${getTeamName() || 'Anonymous'}</h3>
+                        </div>
+                        <div class="badge-subtitle">Licensed to Library</div>
+                        <div class="badge-body">
+                            <p>Case closed in</p>
+                            <p class="badge-time">${timeString}</p>
+                        </div>
+                    </div>
                 </div>
             </div>
             <button id="shareResultsBtn" class="share-btn">📤 Share Results</button>
