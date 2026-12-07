@@ -146,6 +146,11 @@ function toggleMute() {
     } catch (e) { /* storage unavailable: sound still toggles for this session */ }
     initAudio();
     if (masterGain) masterGain.gain.value = sfxMuted ? 0 : 1;
+    // The same control also silences the ambient soundscape.
+    if (window.ambientGain) {
+        if (audioCtx) window.ambientGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        window.ambientGain.gain.value = sfxMuted ? 0 : 0.04;
+    }
     updateMuteButton();
     return sfxMuted;
 }

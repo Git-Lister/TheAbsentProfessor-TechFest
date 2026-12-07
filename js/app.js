@@ -204,6 +204,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (beginBtn) beginBtn.setAttribute('data-no-sfx', 'true');
     beginBtn.addEventListener('click', () => {
         playSfx('start');
+        if (typeof startAmbient === 'function') startAmbient();
         const nameInput = document.getElementById('initialTeamName');
         const nameError = document.getElementById('nameError');
         const teamName = nameInput.value.trim();
