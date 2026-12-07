@@ -29,6 +29,12 @@ let droneLfoScale = null;
 let chimeDelay = null;
 let chimeFeedback = null;
 
+// Layer 5 – distant noir radio (jazzy bed through a band-passed "speaker")
+let noirGain = null;
+let noirFilter = null;
+let noirTimeout = null;
+let noirCrackleTimeout = null;
+
 const AMBIENT_LEVEL = 0.04;              // master bus ceiling, never exceeded
 const AMBIENT_FADE_IN_SECONDS = 3;
 const AMBIENT_FADE_OUT_SECONDS = 1;
@@ -52,6 +58,8 @@ const TEXTURE_VOLUME = 0.8;
 const TEXTURE_MIN_DELAY_MS = 5000;
 const TEXTURE_MAX_DELAY_MS = 12000;
 
+const NOIR_LEVEL = 0.15;                 // sits behind the wind and foley
+
 function startAmbient() {
     if (isAmbientPlaying) return;
     if (!initAudio()) return;
@@ -72,6 +80,7 @@ function startAmbient() {
     startWind();
     startDrone();
     startChimeDelay();
+    startNoirRadio();
 
     scheduleNextTexture();
     isAmbientPlaying = true;
@@ -425,10 +434,142 @@ function playChime() {
     freeWhenDone(osc, [osc, env]);
 }
 
+// ---------- Layer 5: Distant Noir Radio ----------
+// A generative jazz bed: plucked bass + slow triangle pads + sparse vinyl
+// crackle, all squeezed through a band-passed "radio speaker" (noirFilter) so
+// the whole layer sits far away and muffled under the rest of the mix.
+const NOIR_CHORDS = [
+    { name: 'Cm7',    bass: 65.41,  chord: [130.81, 155.56, 196.00, 233.08] },
+    { name: 'Fm7',    bass: 87.31,  chord: [174.61, 207.65, 261.63, 311.13] },
+    { name: 'Bb7',    bass: 116.54, chord: [233.08, 293.66, 349.23, 415.30] },
+    { name: 'Ebmaj7', bass: 77.78,  chord: [155.56, 196.00, 233.08, 293.66] }
+];
+
+function isNoirReady() {
+    return !!(audioCtx && noirGain);
+}
+
+function startNoirRadio() {
+    noirGain = audioCtx.createGain();
+    noirGain.gain.value = NOIR_LEVEL;
+
+    // "Radio speaker": a broad band-pass keeps the layer distant and lo-fi.
+    noirFilter = audioCtx.createBiquadFilter();
+    noirFilter.type = 'bandpass';
+    noirFilter.frequency.value = 800;
+    noirFilter.Q.value = 0.8;
+
+    noirGain.connect(noirFilter);
+    noirFilter.connect(ambientGain);
+
+    scheduleNoirSequence();
+    playVinylCrackle();
+}
+
+// A plucked upright-bass note: sine, low-passed, quick attack, long decay.
+function playNoirBass(freq, startAt) {
+    if (!isNoirReady()) return;
+
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, startAt);
+
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 300;
+
+    const env = audioCtx.createGain();
+    env.gain.setValueAtTime(0, startAt);
+    env.gain.linearRampToValueAtTime(0.8, startAt + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.001, startAt + 0.8);
+
+    osc.connect(lp);
+    lp.connect(env);
+    env.connect(noirGain);
+
+    osc.start(startAt);
+    osc.stop(startAt + 1);
+    freeWhenDone(osc, [osc, lp, env]);
+}
+
+// A soft sustained pad: triangle voices through a shared lowpass, 5s swell.
+function playNoirChord(freqs, startAt) {
+    if (!isNoirReady()) return;
+
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 600;
+
+    const env = audioCtx.createGain();
+    env.gain.setValueAtTime(0, startAt);
+    env.gain.linearRampToValueAtTime(0.3, startAt + 1);
+    env.gain.setValueAtTime(0.3, startAt + 3);
+    env.gain.linearRampToValueAtTime(0, startAt + 5);
+
+    lp.connect(env);
+    env.connect(noirGain);
+
+    const oscs = freqs.map(freq => {
+        const osc = audioCtx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, startAt);
+        osc.connect(lp);
+        osc.start(startAt);
+        osc.stop(startAt + 5);
+        return osc;
+    });
+
+    // The last voice ends last, so it also takes the shared nodes down with it.
+    freeWhenDone(oscs[oscs.length - 1], oscs.concat([lp, env]));
+}
+
+// Sparse vinyl ticks: a self-rescheduling loop of tiny noise bursts.
+function playVinylCrackle() {
+    if (!isNoirReady()) return;
+
+    // Next crackle lands 0.33s–1s later (1–3 per second).
+    noirCrackleTimeout = setTimeout(playVinylCrackle, 333 + Math.random() * 667);
+
+    const now = audioCtx.currentTime;
+    const src = audioCtx.createBufferSource();
+    src.buffer = createWhiteNoiseBuffer(0.1);
+
+    const env = audioCtx.createGain();
+    env.gain.setValueAtTime(0.2, now);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.01);
+
+    src.connect(env);
+    env.connect(noirGain);
+
+    src.start(now);
+    src.stop(now + 0.1);
+    freeWhenDone(src, [src, env]);
+}
+
+function scheduleNoirSequence() {
+    if (!isNoirReady()) return;
+
+    const chord = NOIR_CHORDS[Math.floor(Math.random() * NOIR_CHORDS.length)];
+    const now = audioCtx.currentTime;
+    playNoirBass(chord.bass, now);
+    playNoirChord(chord.chord, now);
+    console.log('Noir chord:', chord.name);
+
+    noirTimeout = setTimeout(scheduleNoirSequence, 6000 + Math.random() * 4000);
+}
+
 function stopAmbient() {
     if (ambientTimeout) {
         clearTimeout(ambientTimeout);
         ambientTimeout = null;
+    }
+    if (noirTimeout) {
+        clearTimeout(noirTimeout);
+        noirTimeout = null;
+    }
+    if (noirCrackleTimeout) {
+        clearTimeout(noirCrackleTimeout);
+        noirCrackleTimeout = null;
     }
 
     const gainNode = ambientGain;
@@ -459,7 +600,8 @@ function collectAmbientNodes() {
     return {
         sources: [roomSource, windSource, windLfo, droneOsc1, droneOsc2, droneLfo],
         others: [roomFilter, roomGain, windFilter, windGain, windLfoScale,
-                 droneFilter, droneGain, droneLfoScale, chimeDelay, chimeFeedback]
+                 droneFilter, droneGain, droneLfoScale, chimeDelay, chimeFeedback,
+                 noirGain, noirFilter]
     };
 }
 
@@ -468,6 +610,7 @@ function clearAmbientRefs() {
     windSource = windFilter = windGain = windLfo = windLfoScale = null;
     droneOsc1 = droneOsc2 = droneFilter = droneGain = droneLfo = droneLfoScale = null;
     chimeDelay = chimeFeedback = null;
+    noirGain = noirFilter = null;
 }
 
 function teardownAmbientNodes(nodes) {
