@@ -262,7 +262,7 @@ if (confettiFn) {
     // handlers persist across re-renders and always read the live field values.
     if (!document.getElementById('shareModalOverlay')) {
         document.body.insertAdjacentHTML('beforeend', `
-            <div id="shareModalOverlay" class="share-modal-overlay">
+            <div id="shareModalOverlay" class="share-modal-overlay" role="dialog" aria-modal="true">
                 <div class="share-modal-content">
                     <button class="share-modal-close" aria-label="Close share modal">&times;</button>
                     <h3>Share Your Success</h3>
@@ -277,7 +277,12 @@ if (confettiFn) {
         `);
 
         const overlay = document.getElementById('shareModalOverlay');
-        const closeShareModal = () => overlay.classList.remove('show');
+        const closeShareModal = () => {
+            overlay.classList.remove('show');
+            // Return focus to the trigger for keyboard and screen-reader users.
+            const trigger = document.getElementById('shareResultsBtn');
+            if (trigger) trigger.focus();
+        };
 
         overlay.querySelector('.share-modal-close').addEventListener('click', closeShareModal);
         // Only a click on the backdrop itself closes it, not one inside the panel.
@@ -302,7 +307,7 @@ if (confettiFn) {
     const shareBtn = container.querySelector('#shareResultsBtn');
     if (shareBtn) {
         shareBtn.addEventListener('click', () => {
-            const shareText = `Case closed in ${timeString}! 🕵️‍♂️ I just solved The Case of the Absent Professor. Can you beat my record? 📚 ${window.location.href}`;
+            const shareText = `Case closed in ${timeString}! I just solved The Case of the Absent Professor. Can you beat my record? ${window.location.href}`;
             const overlay = document.getElementById('shareModalOverlay');
             if (!overlay) return;
 
@@ -310,6 +315,7 @@ if (confettiFn) {
             document.getElementById('whatsappShareBtn').href =
                 `https://wa.me/?text=${encodeURIComponent(shareText)}`;
             overlay.classList.add('show');
+            document.querySelector('.share-modal-close').focus();
         });
     }
 }
