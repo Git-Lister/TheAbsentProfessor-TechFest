@@ -2,6 +2,7 @@
 // Every sound is synthesised on demand, so nothing is fetched or decoded.
 
 const AUDIO_MUTE_KEY = 'absent_muted';
+const AMBIENT_MUTE_KEY = 'absent_ambient_muted';
 
 let audioCtx = null;
 let masterGain = null;
@@ -146,13 +147,35 @@ function toggleMute() {
     } catch (e) { /* storage unavailable: sound still toggles for this session */ }
     initAudio();
     if (masterGain) masterGain.gain.value = sfxMuted ? 0 : 1;
-    // The same control also silences the ambient soundscape.
-    if (window.ambientGain) {
-        if (audioCtx) window.ambientGain.gain.cancelScheduledValues(audioCtx.currentTime);
-        window.ambientGain.gain.value = sfxMuted ? 0 : 0.04;
-    }
     updateMuteButton();
     return sfxMuted;
+}
+
+// The Music button is a separate system: it only touches the ambient bed.
+let ambientMuted = false;
+try {
+    ambientMuted = localStorage.getItem(AMBIENT_MUTE_KEY) === 'true';
+} catch (e) {
+    ambientMuted = false;
+}
+
+function updateAmbientButton() {
+    const btn = document.getElementById('globalAmbientToggle');
+    if (!btn) return;
+    btn.textContent = ambientMuted ? '🔇' : '🎵';
+    btn.setAttribute('aria-pressed', ambientMuted ? 'true' : 'false');
+    btn.setAttribute('aria-label', ambientMuted ? 'Unmute ambient sound' : 'Mute ambient sound');
+    btn.title = ambientMuted ? 'Unmute ambient sound' : 'Mute ambient sound';
+}
+
+function toggleAmbientMute() {
+    ambientMuted = !ambientMuted;
+    try {
+        localStorage.setItem(AMBIENT_MUTE_KEY, ambientMuted ? 'true' : 'false');
+    } catch (e) { /* storage unavailable: sound still toggles for this session */ }
+    if (typeof updateAmbientMuteState === 'function') updateAmbientMuteState(ambientMuted);
+    updateAmbientButton();
+    return ambientMuted;
 }
 
 // One delegate for every generic control; dials and the mute button opt out.
@@ -162,6 +185,7 @@ document.addEventListener('click', function (event) {
         : null;
     if (!el) return;
     if (el.id === 'globalMuteToggle') return;
+    if (el.id === 'globalAmbientToggle') return;
     if (el.dataset && el.dataset.noSfx === 'true') return;
     playSfx('click');
 });
@@ -170,6 +194,9 @@ function initAudioUI() {
     updateMuteButton();
     const btn = document.getElementById('globalMuteToggle');
     if (btn) btn.addEventListener('click', toggleMute);
+    updateAmbientButton();
+    const ambientBtn = document.getElementById('globalAmbientToggle');
+    if (ambientBtn) ambientBtn.addEventListener('click', toggleAmbientMute);
 }
 
 if (document.readyState === 'loading') {

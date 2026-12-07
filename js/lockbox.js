@@ -205,7 +205,8 @@ if (confettiFn) {
                 🔓 Safe Unlocked 🔓
             </div>
             <div class="detective-badge">
-                <img src="images/mmu-logo.png" alt="MMU Logo" class="badge-logo">
+                <div class="badge-clip"></div>
+                <div class="badge-logo-container"><img src="images/mmu-logo.png" alt="MMU Logo" class="badge-logo"></div>
                 <div class="badge-header">
                     <span class="badge-icon">🕵️</span>
                     <h3>Detective ${getTeamName() || 'Anonymous'}</h3>
@@ -214,8 +215,8 @@ if (confettiFn) {
                     <p>Case closed in</p>
                     <p class="badge-time">${timeString}</p>
                 </div>
-                <button id="shareResultsBtn" class="share-btn">📤 Share Results</button>
             </div>
+            <button id="shareResultsBtn" class="share-btn">📤 Share Results</button>
             <div class="completion-next">
                 <h3>Next Steps</h3>
                 <p style="margin: 0 0 4px;">Now you know how to successfully investigate your Library resources, you're virtually ready...</p>

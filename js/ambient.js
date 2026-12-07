@@ -10,6 +10,7 @@ let ambientTimeout = null;
 const AMBIENT_LEVEL = 0.04;
 const AMBIENT_FADE_IN_SECONDS = 3;
 const AMBIENT_FADE_OUT_SECONDS = 1;
+const AMBIENT_MUTE_FADE_SECONDS = 0.4;
 const AMBIENT_BED_SECONDS = 2;
 const TEXTURE_MIN_DELAY_MS = 8000;
 const TEXTURE_MAX_DELAY_MS = 18000;
@@ -23,12 +24,13 @@ function startAmbient() {
     ambientGain = audioCtx.createGain();
     ambientGain.gain.value = 0;
     ambientGain.connect(audioCtx.destination);
-    // audio.js mutes the soundscape through this handle; `let` keeps it off window.
-    window.ambientGain = ambientGain;
 
     const now = audioCtx.currentTime;
     ambientGain.gain.setValueAtTime(0, now);
-    ambientGain.gain.linearRampToValueAtTime(AMBIENT_LEVEL, now + AMBIENT_FADE_IN_SECONDS);
+    // A muted return visit starts silent instead of fading in.
+    if (!isAmbientMutedByStorage()) {
+        ambientGain.gain.linearRampToValueAtTime(AMBIENT_LEVEL, now + AMBIENT_FADE_IN_SECONDS);
+    }
 
     ambientBedSource = audioCtx.createBufferSource();
     ambientBedSource.buffer = createBrownNoiseBuffer(AMBIENT_BED_SECONDS);
@@ -118,6 +120,29 @@ function stopAmbient() {
     ambientGain = null;
     ambientBedSource = null;
     ambientBedFilter = null;
-    window.ambientGain = null;
     isAmbientPlaying = false;
+}
+
+function isAmbientMutedByStorage() {
+    try {
+        return localStorage.getItem('absent_ambient_muted') === 'true';
+    } catch (e) {
+        return false;
+    }
+}
+
+// Called by the Music toggle in audio.js; leaves the bed running, just silent.
+function updateAmbientMuteState(isMuted) {
+    if (!ambientGain || !audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    const param = ambientGain.gain;
+    if (typeof param.cancelAndHoldAtTime === 'function') {
+        param.cancelAndHoldAtTime(now);
+    } else {
+        const current = param.value;
+        param.cancelScheduledValues(now);
+        param.setValueAtTime(current, now);
+    }
+    param.linearRampToValueAtTime(isMuted ? 0 : AMBIENT_LEVEL, now + AMBIENT_MUTE_FADE_SECONDS);
 }
