@@ -58,7 +58,7 @@ const TEXTURE_VOLUME = 0.8;
 const TEXTURE_MIN_DELAY_MS = 5000;
 const TEXTURE_MAX_DELAY_MS = 12000;
 
-const NOIR_LEVEL = 0.15;                 // sits behind the wind and foley
+const NOIR_LEVEL = 0.6;                  // sits behind the wind and foley
 
 function startAmbient() {
     if (isAmbientPlaying) return;
@@ -453,11 +453,12 @@ function startNoirRadio() {
     noirGain = audioCtx.createGain();
     noirGain.gain.value = NOIR_LEVEL;
 
-    // "Radio speaker": a broad band-pass keeps the layer distant and lo-fi.
+    // "Radio speaker": a gentle low-pass keeps the warm low-end while cutting
+    // the harsh highs, like a speaker in the next room.
     noirFilter = audioCtx.createBiquadFilter();
-    noirFilter.type = 'bandpass';
-    noirFilter.frequency.value = 800;
-    noirFilter.Q.value = 0.8;
+    noirFilter.type = 'lowpass';
+    noirFilter.frequency.value = 1200;
+    noirFilter.Q.value = 1;
 
     noirGain.connect(noirFilter);
     noirFilter.connect(ambientGain);
@@ -466,12 +467,12 @@ function startNoirRadio() {
     playVinylCrackle();
 }
 
-// A plucked upright-bass note: sine, low-passed, quick attack, long decay.
+// A plucked upright-bass note: triangle, low-passed, quick attack, long decay.
 function playNoirBass(freq, startAt) {
     if (!isNoirReady()) return;
 
     const osc = audioCtx.createOscillator();
-    osc.type = 'sine';
+    osc.type = 'triangle';
     osc.frequency.setValueAtTime(freq, startAt);
 
     const lp = audioCtx.createBiquadFilter();
@@ -480,7 +481,7 @@ function playNoirBass(freq, startAt) {
 
     const env = audioCtx.createGain();
     env.gain.setValueAtTime(0, startAt);
-    env.gain.linearRampToValueAtTime(0.8, startAt + 0.02);
+    env.gain.linearRampToValueAtTime(1.0, startAt + 0.02);
     env.gain.exponentialRampToValueAtTime(0.001, startAt + 0.8);
 
     osc.connect(lp);
@@ -502,8 +503,8 @@ function playNoirChord(freqs, startAt) {
 
     const env = audioCtx.createGain();
     env.gain.setValueAtTime(0, startAt);
-    env.gain.linearRampToValueAtTime(0.3, startAt + 1);
-    env.gain.setValueAtTime(0.3, startAt + 3);
+    env.gain.linearRampToValueAtTime(0.6, startAt + 1);
+    env.gain.setValueAtTime(0.6, startAt + 3);
     env.gain.linearRampToValueAtTime(0, startAt + 5);
 
     lp.connect(env);
