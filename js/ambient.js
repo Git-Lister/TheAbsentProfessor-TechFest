@@ -35,20 +35,20 @@ const AMBIENT_FADE_OUT_SECONDS = 1;
 const AMBIENT_MUTE_FADE_SECONDS = 0.4;
 const AMBIENT_BED_SECONDS = 2;
 
-const ROOM_TONE_LEVEL = 0.01;
+const ROOM_TONE_LEVEL = 0.1;
 const ROOM_TONE_HIGHPASS_HZ = 800;
 
-const WIND_LEVEL = 0.02;                 // LFO swings this 0 → 0.04
+const WIND_LEVEL = 0.2;                  // LFO swings this 0 → 0.4
 const WIND_LFO_HZ = 0.05;
 const WIND_LOWPASS_HZ = 400;
 
-const DRONE_LEVEL = 0.015;               // LFO swings this 0 → 0.03
+const DRONE_LEVEL = 0.15;                // LFO swings this 0 → 0.3
 const DRONE_LFO_HZ = 0.02;
 const DRONE_LOWPASS_HZ = 200;
 
 const CHIME_DELAY_SECONDS = 0.4;
 const CHIME_FEEDBACK = 0.3;
-const TEXTURE_VOLUME = 0.015;
+const TEXTURE_VOLUME = 0.1;
 const TEXTURE_MIN_DELAY_MS = 8000;
 const TEXTURE_MAX_DELAY_MS = 18000;
 
@@ -107,8 +107,8 @@ function createWhiteNoiseBuffer(seconds) {
 }
 
 // Layer 2: brown noise through a 400 Hz lowpass, its gain breathed by a
-// 0.05 Hz LFO. The LFO is scaled to ±WIND_LEVEL so the gain swings 0 → 0.04
-// (a raw 0.5 scale would swing −0.48 → 0.52 and swamp the other layers).
+// 0.05 Hz LFO. The LFO is scaled to ±WIND_LEVEL so the gain swings 0 → 0.4
+// (a raw 0.5 scale would swing −0.3 → 0.7 and swamp the other layers).
 function startWind() {
     windSource = audioCtx.createBufferSource();
     windSource.buffer = createBrownNoiseBuffer(AMBIENT_BED_SECONDS);
@@ -141,7 +141,7 @@ function startWind() {
 }
 
 // Layer 3: C3 sine + G3 triangle under a 200 Hz lowpass, swelled by a
-// 0.02 Hz (50-second) LFO. Depth is ±DRONE_LEVEL, the same 0 → 0.03 shape
+// 0.02 Hz (50-second) LFO. Depth is ±DRONE_LEVEL, the same 0 → 0.3 shape
 // as the wind, since the spec does not state a depth for this LFO.
 function startDrone() {
     droneOsc1 = audioCtx.createOscillator();
