@@ -78,7 +78,10 @@ function playSfx(name) {
 
     switch (name) {
         case 'click':
-            playTone({ type: 'triangle', from: 700, to: 500, duration: 0.05, volume: 0.08 });
+            playTone({ type: 'triangle', from: 700, to: 500, duration: 0.05, volume: 0.06 });
+            break;
+        case 'search':
+            playTone({ type: 'sine', from: 450, to: 350, duration: 0.06, volume: 0.05 });
             break;
         case 'select': {
             const now = Date.now();
@@ -89,7 +92,7 @@ function playSfx(name) {
             break;
         }
         case 'dial':
-            playTone({ type: 'triangle', from: 190, to: 140, duration: 0.04, volume: 0.16 });
+            playTone({ type: 'triangle', from: 250, to: 180, duration: 0.04, volume: 0.08 });
             break;
         case 'check':
             playTone({ type: 'triangle', from: 150, to: 100, duration: 0.08, volume: 0.14 });

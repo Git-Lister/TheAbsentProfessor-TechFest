@@ -202,7 +202,7 @@ function renderPuzzle1(container, onSolve) {
                 updateRailAndCheckCompletion();
             }
         } else {
-            playSfx('wrong');
+            playSfx('search');
             wrongAttempts++;
             statusDiv.innerHTML = '❌ Nothing there. Keep searching...';
             if (wrongAttempts >= 2 && (!hintContainer || !hintContainer.innerHTML)) {
