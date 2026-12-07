@@ -1,5 +1,9 @@
 // lockbox.js – Safe dial mechanism with progressive joke warnings
 
+// The share link always points at the live site, not wherever the game happens
+// to be running (e.g. localhost during testing).
+const PRODUCTION_URL = 'https://git-lister.github.io/TheAbsentProfessor-TechFest/';
+
 let lockboxUnlockedFlag = false;
 let wrongAttemptCount = 0;
 
@@ -307,7 +311,7 @@ if (confettiFn) {
     const shareBtn = container.querySelector('#shareResultsBtn');
     if (shareBtn) {
         shareBtn.addEventListener('click', () => {
-            const shareText = `Case closed in ${timeString}! I just solved The Case of the Absent Professor. Can you beat my record? ${window.location.href}`;
+            const shareText = `Case closed in ${timeString}! I just solved The Case of the Absent Professor. Can you beat my record? ${PRODUCTION_URL}`;
             const overlay = document.getElementById('shareModalOverlay');
             if (!overlay) return;
 
