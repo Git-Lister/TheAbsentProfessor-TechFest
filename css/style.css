@@ -1447,19 +1447,28 @@ button,
     background: rgba(0, 0, 0, 0.22);
     color: var(--accent-gold);
     font-weight: 600;
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    pointer-events: auto !important;
+    cursor: pointer;
     overflow-wrap: anywhere;
+    transition: background 0.2s;
 }
 .next-link span {
-    display: block;
+    /* display:block still receives the link's propagated underline; an atomic
+       inline-level box does not, which is what keeps the description plain.
+       width:100% preserves the block-like full-width line. */
+    display: inline-block;
+    width: 100%;
     margin-top: 2px;
     font-size: 0.8rem;
     font-weight: 400;
     color: var(--text-secondary);
+    text-decoration: none;
 }
 .next-link:hover, .next-link:focus-visible {
     background: rgba(0, 0, 0, 0.4);
-    text-decoration: underline;
+    text-decoration: none;
 }
 /* Scoped to outrank `.completion-next p` so the gold colour actually applies. */
 .completion-next .know-more {
