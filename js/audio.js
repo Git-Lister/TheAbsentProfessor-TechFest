@@ -110,6 +110,11 @@ function playSfx(name) {
             playTone({ type: 'sine', from: 659.25, duration: 0.22, volume: 0.14, delay: 0.09 });
             playTone({ type: 'sine', from: 783.99, duration: 0.26, volume: 0.15, delay: 0.18 });
             break;
+        case 'start':
+            playTone({ type: 'sine', from: 261.63, duration: 0.8, volume: 0.15 });
+            playTone({ type: 'sine', from: 329.63, duration: 0.9, volume: 0.15, delay: 0.1 });
+            playTone({ type: 'sine', from: 392.00, duration: 1.2, volume: 0.2, delay: 0.2 });
+            break;
         case 'unlock':
             playTone({ type: 'sine', from: 70, to: 220, duration: 1, volume: 0.24 });
             playTone({ type: 'triangle', from: 105, to: 330, duration: 0.9, volume: 0.1, delay: 0.04 });

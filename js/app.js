@@ -201,7 +201,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Add listener for the begin button (collects the player's name)
     const beginBtn = document.getElementById('beginGameBtn');
+    if (beginBtn) beginBtn.setAttribute('data-no-sfx', 'true');
     beginBtn.addEventListener('click', () => {
+        playSfx('start');
         const nameInput = document.getElementById('initialTeamName');
         const nameError = document.getElementById('nameError');
         const teamName = nameInput.value.trim();
