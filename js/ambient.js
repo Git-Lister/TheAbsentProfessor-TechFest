@@ -45,10 +45,10 @@ const AMBIENT_FADE_OUT_SECONDS = 1;
 const AMBIENT_MUTE_FADE_SECONDS = 0.4;
 const AMBIENT_BED_SECONDS = 2;
 
-const ROOM_TONE_LEVEL = 0.1;
-const ROOM_TONE_HIGHPASS_HZ = 800;
+const ROOM_TONE_LEVEL = 0.03;
+const ROOM_TONE_LOWPASS_HZ = 450;
 
-const WIND_LEVEL = 0.2;                  // LFO swings this 0 → 0.4
+const WIND_LEVEL = 0.13;                 // LFO swings this 0 → 0.26
 const WIND_LFO_HZ = 0.05;
 const WIND_LOWPASS_HZ = 400;
 
@@ -90,15 +90,16 @@ function startAmbient() {
     isAmbientPlaying = true;
 }
 
-// Layer 1: flat white noise, high-passed into a thin "air" hiss.
+// Layer 1: flat white noise, low-passed into a warm "air" rumble.
 function startRoomTone() {
     roomSource = audioCtx.createBufferSource();
     roomSource.buffer = createWhiteNoiseBuffer(AMBIENT_BED_SECONDS);
     roomSource.loop = true;
 
     roomFilter = audioCtx.createBiquadFilter();
-    roomFilter.type = 'highpass';
-    roomFilter.frequency.value = ROOM_TONE_HIGHPASS_HZ;
+    roomFilter.type = 'lowpass';
+    roomFilter.frequency.value = ROOM_TONE_LOWPASS_HZ;
+    roomFilter.Q.value = 0.5;
 
     roomGain = audioCtx.createGain();
     roomGain.gain.value = ROOM_TONE_LEVEL;
@@ -120,7 +121,7 @@ function createWhiteNoiseBuffer(seconds) {
 }
 
 // Layer 2: brown noise through a 400 Hz lowpass, its gain breathed by a
-// 0.05 Hz LFO. The LFO is scaled to ±WIND_LEVEL so the gain swings 0 → 0.4
+// 0.05 Hz LFO. The LFO is scaled to ±WIND_LEVEL so the gain swings 0 → 0.26
 // (a raw 0.5 scale would swing −0.3 → 0.7 and swamp the other layers).
 function startWind() {
     windSource = audioCtx.createBufferSource();
