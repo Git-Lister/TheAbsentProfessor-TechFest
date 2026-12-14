@@ -9,6 +9,7 @@ let ambientTimeout = null;
 let roomSource = null;
 let roomFilter = null;
 let roomGain = null;
+let roomPanner = null;
 
 // Layer 2 – breathing wind (jungle)
 let windSource = null;
@@ -16,6 +17,16 @@ let windFilter = null;
 let windGain = null;
 let windLfo = null;
 let windLfoScale = null;
+let windPanner = null;
+let windPanLfo = null;
+let windPanDepth = null;
+
+// Binaural focus pad – two sines a few Hz apart, one per ear
+let focusOscL = null;
+let focusOscR = null;
+let focusGain = null;
+let focusPanL = null;
+let focusPanR = null;
 
 // Layer 3 – case drone (detective)
 let droneOsc1 = null;
@@ -38,6 +49,7 @@ let noirBeatCount = 0;
 let noirChordIndex = 0;
 let noirWarbleLfo = null;
 let noirWarbleDepth = null;
+let noirPanner = null;
 
 const AMBIENT_LEVEL = 0.04;              // master bus ceiling, never exceeded
 const AMBIENT_FADE_IN_SECONDS = 3;
@@ -45,12 +57,14 @@ const AMBIENT_FADE_OUT_SECONDS = 1;
 const AMBIENT_MUTE_FADE_SECONDS = 0.4;
 const AMBIENT_BED_SECONDS = 2;
 
-const ROOM_TONE_LEVEL = 0.03;
-const ROOM_TONE_LOWPASS_HZ = 450;
+const ROOM_TONE_LEVEL = 0.025;
+const ROOM_TONE_LOWPASS_HZ = 350;
 
-const WIND_LEVEL = 0.13;                 // LFO swings this 0 → 0.26
+const WIND_LEVEL = 0.11;                 // LFO swings this 0 → 0.22
 const WIND_LFO_HZ = 0.05;
-const WIND_LOWPASS_HZ = 400;
+const WIND_LOWPASS_HZ = 320;
+const WIND_PAN_LFO_HZ = 0.03;
+const WIND_PAN_DEPTH = 0.6;              // wind drifts ±0.6 across the stereo field
 
 const DRONE_LEVEL = 0.15;                // LFO swings this 0 → 0.3
 const DRONE_LFO_HZ = 0.02;
@@ -63,6 +77,15 @@ const TEXTURE_MIN_DELAY_MS = 5000;
 const TEXTURE_MAX_DELAY_MS = 12000;
 
 const NOIR_LEVEL = 0.6;                  // sits behind the wind and foley
+const NOIR_PAN = 0.35;                   // slightly right, like a radio on a desk
+
+const FOCUS_LEVEL = 0.012;
+const FOCUS_FREQ_LEFT = 140;
+const FOCUS_FREQ_RIGHT = 148;
+const FOCUS_PAN = 0.5;
+
+const CRACKLE_LOWPASS_HZ = 2000;
+const CRACKLE_PEAK = 0.12;
 
 function startAmbient() {
     if (isAmbientPlaying) return;
@@ -85,15 +108,19 @@ function startAmbient() {
     startDrone();
     startChimeDelay();
     startNoirRadio();
+    startFocusPad();
 
     scheduleNextTexture();
     isAmbientPlaying = true;
 }
 
-// Layer 1: flat white noise, low-passed into a warm "air" rumble.
+// Layer 1: stereo pink noise, low-passed into a warm "air" rumble. Pink noise
+// has equal energy per octave, so it reads as natural room tone rather than the
+// bright hiss of white noise. Each channel is generated independently so the
+// two ears receive decorrelated noise.
 function startRoomTone() {
     roomSource = audioCtx.createBufferSource();
-    roomSource.buffer = createWhiteNoiseBuffer(AMBIENT_BED_SECONDS);
+    roomSource.buffer = createStereoPinkNoiseBuffer(AMBIENT_BED_SECONDS);
     roomSource.loop = true;
 
     roomFilter = audioCtx.createBiquadFilter();
@@ -104,9 +131,13 @@ function startRoomTone() {
     roomGain = audioCtx.createGain();
     roomGain.gain.value = ROOM_TONE_LEVEL;
 
+    roomPanner = audioCtx.createStereoPanner();
+    roomPanner.pan.value = 0;
+
     roomSource.connect(roomFilter);
     roomFilter.connect(roomGain);
-    roomGain.connect(ambientGain);
+    roomGain.connect(roomPanner);
+    roomPanner.connect(ambientGain);
     roomSource.start();
 }
 
@@ -120,9 +151,36 @@ function createWhiteNoiseBuffer(seconds) {
     return buffer;
 }
 
-// Layer 2: brown noise through a 400 Hz lowpass, its gain breathed by a
-// 0.05 Hz LFO. The LFO is scaled to ±WIND_LEVEL so the gain swings 0 → 0.26
+// Paul Kellet's pink-noise approximation, one independent filter state per
+// channel. Scaled by 0.11 so the summed output stays well below clipping.
+function createStereoPinkNoiseBuffer(seconds) {
+    const length = Math.floor(audioCtx.sampleRate * seconds);
+    const buffer = audioCtx.createBuffer(2, length, audioCtx.sampleRate);
+
+    for (let channel = 0; channel < 2; channel++) {
+        const data = buffer.getChannelData(channel);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+
+        for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            const out = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+            b6 = white * 0.115926;
+            data[i] = out * 0.11;
+        }
+    }
+    return buffer;
+}
+
+// Layer 2: brown noise through a 320 Hz lowpass, its gain breathed by a
+// 0.05 Hz LFO. The LFO is scaled to ±WIND_LEVEL so the gain swings 0 → 0.22
 // (a raw 0.5 scale would swing −0.3 → 0.7 and swamp the other layers).
+// A second, slower 0.03 Hz LFO drifts the wind across the stereo field.
 function startWind() {
     windSource = audioCtx.createBufferSource();
     windSource.buffer = createBrownNoiseBuffer(AMBIENT_BED_SECONDS);
@@ -146,12 +204,27 @@ function startWind() {
     windLfo.connect(windLfoScale);
     windLfoScale.connect(windGain.gain);
 
+    windPanner = audioCtx.createStereoPanner();
+    windPanner.pan.value = 0;
+
+    windPanLfo = audioCtx.createOscillator();
+    windPanLfo.type = 'sine';
+    windPanLfo.frequency.value = WIND_PAN_LFO_HZ;
+
+    windPanDepth = audioCtx.createGain();
+    windPanDepth.gain.value = WIND_PAN_DEPTH;
+
+    windPanLfo.connect(windPanDepth);
+    windPanDepth.connect(windPanner.pan);
+
     windSource.connect(windFilter);
     windFilter.connect(windGain);
-    windGain.connect(ambientGain);
+    windGain.connect(windPanner);
+    windPanner.connect(ambientGain);
 
     windSource.start();
     windLfo.start();
+    windPanLfo.start();
 }
 
 // Layer 3: C3 sine + G3 triangle under a 200 Hz lowpass, swelled by a
@@ -208,16 +281,50 @@ function startChimeDelay() {
     chimeDelay.connect(ambientGain);
 }
 
-// Brown noise: white noise integrated (smoothed) so the energy sits in the low end.
+// Binaural focus pad: 140 Hz in the left ear and 148 Hz in the right. The 8 Hz
+// difference is felt as a slow, subtle beat rather than heard as a melody.
+function startFocusPad() {
+    focusGain = audioCtx.createGain();
+    focusGain.gain.value = FOCUS_LEVEL;
+
+    focusOscL = audioCtx.createOscillator();
+    focusOscL.type = 'sine';
+    focusOscL.frequency.value = FOCUS_FREQ_LEFT;
+
+    focusPanL = audioCtx.createStereoPanner();
+    focusPanL.pan.value = -FOCUS_PAN;
+
+    focusOscR = audioCtx.createOscillator();
+    focusOscR.type = 'sine';
+    focusOscR.frequency.value = FOCUS_FREQ_RIGHT;
+
+    focusPanR = audioCtx.createStereoPanner();
+    focusPanR.pan.value = FOCUS_PAN;
+
+    focusOscL.connect(focusPanL);
+    focusPanL.connect(focusGain);
+    focusOscR.connect(focusPanR);
+    focusPanR.connect(focusGain);
+    focusGain.connect(ambientGain);
+
+    focusOscL.start();
+    focusOscR.start();
+}
+
+// Brown noise: white noise integrated (smoothed) so the energy sits in the low
+// end. Two independent channels keep the wind decorrelated between the ears.
 function createBrownNoiseBuffer(seconds) {
     const length = Math.floor(audioCtx.sampleRate * seconds);
-    const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < length; i++) {
-        const white = Math.random() * 2 - 1;
-        last = (last + 0.02 * white) / 1.02;
-        data[i] = last * 3.5;
+    const buffer = audioCtx.createBuffer(2, length, audioCtx.sampleRate);
+
+    for (let channel = 0; channel < 2; channel++) {
+        const data = buffer.getChannelData(channel);
+        let last = 0;
+        for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            last = (last + 0.02 * white) / 1.02;
+            data[i] = last * 3.5;
+        }
     }
     return buffer;
 }
@@ -247,7 +354,14 @@ function playTexture() {
     if (!isTextureReady()) return;
     const pick = TEXTURE_PLAYERS[Math.floor(Math.random() * TEXTURE_PLAYERS.length)];
     console.log('Foley triggered:', pick.name);
-    pick();
+
+    // Each one-shot gets its own spot in the stereo field, so distant sounds
+    // arrive from different directions instead of all from dead centre.
+    const panner = audioCtx.createStereoPanner();
+    panner.pan.value = Math.random() * 1.4 - 0.7;
+    panner.connect(chimeDelay);
+
+    pick(panner);
 }
 
 function isTextureReady() {
@@ -262,8 +376,9 @@ function freeWhenDone(source, nodes) {
 }
 
 // A quick paper rustle: 0.2s of hiss, high-passed so only the crackle remains.
-function playPageTurn() {
+function playPageTurn(dest) {
     if (!isTextureReady()) return;
+    const out = dest || chimeDelay;
 
     const now = audioCtx.currentTime;
     const src = audioCtx.createBufferSource();
@@ -280,16 +395,19 @@ function playPageTurn() {
 
     src.connect(hp);
     hp.connect(env);
-    env.connect(chimeDelay);
+    env.connect(out);
 
     src.start(now);
     src.stop(now + 0.2);
-    freeWhenDone(src, [src, hp, env]);
+    const cleanup = [src, hp, env];
+    if (dest) cleanup.push(dest);
+    freeWhenDone(src, cleanup);
 }
 
 // Four to six keystrokes: short triangle blips spaced 50ms apart.
-function playKeyboardTyping() {
+function playKeyboardTyping(dest) {
     if (!isTextureReady()) return;
+    const out = dest || chimeDelay;
 
     const now = audioCtx.currentTime;
     const blips = 4 + Math.floor(Math.random() * 3);
@@ -307,18 +425,24 @@ function playKeyboardTyping() {
         env.gain.linearRampToValueAtTime(0, startAt + 0.02);
 
         osc.connect(env);
-        env.connect(chimeDelay);
+        env.connect(out);
         osc.start(startAt);
         osc.stop(startAt + 0.025);
-        freeWhenDone(osc, [osc, env]);
+
+        // Only the last blip owns the shared panner, so it is not torn down
+        // while earlier blips are still sounding.
+        const cleanup = [osc, env];
+        if (dest && i === blips - 1) cleanup.push(dest);
+        freeWhenDone(osc, cleanup);
     }
 }
 
 // A far-off siren: triangle sweeping 400 → 600 → 400 Hz behind a 450 Hz lowpass
 // so its harmonics are stripped, leaving a muffled, distant wail. Three-second
 // fade-in / hold / fade-out.
-function playDistantSiren() {
+function playDistantSiren(dest) {
     if (!isTextureReady()) return;
+    const out = dest || chimeDelay;
 
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
@@ -341,16 +465,19 @@ function playDistantSiren() {
 
     osc.connect(lp);
     lp.connect(env);
-    env.connect(chimeDelay);
+    env.connect(out);
     osc.start(now);
     osc.stop(now + 3.05);
-    freeWhenDone(osc, [osc, lp, env]);
+    const cleanup = [osc, lp, env];
+    if (dest) cleanup.push(dest);
+    freeWhenDone(osc, cleanup);
 }
 
 // A door/chair creak: 80 → 60 Hz sawtooth under a 300 Hz lowpass, plus a
 // whisper of bright noise for the friction the lowpass would filter away.
-function playCreak() {
+function playCreak(dest) {
     if (!isTextureReady()) return;
+    const out = dest || chimeDelay;
 
     const now = audioCtx.currentTime;
 
@@ -384,18 +511,21 @@ function playCreak() {
     noise.connect(frictionFilter);
     frictionFilter.connect(frictionGain);
     frictionGain.connect(env);
-    env.connect(chimeDelay);
+    env.connect(out);
 
     osc.start(now);
     noise.start(now);
     osc.stop(now + 0.8);
     noise.stop(now + 0.8);
-    freeWhenDone(osc, [osc, lp, noise, frictionFilter, frictionGain, env]);
+    const cleanup = [osc, lp, noise, frictionFilter, frictionGain, env];
+    if (dest) cleanup.push(dest);
+    freeWhenDone(osc, cleanup);
 }
 
 // A muffled cough: a 0.15s band-passed noise burst with an instant attack.
-function playCough() {
+function playCough(dest) {
     if (!isTextureReady()) return;
+    const out = dest || chimeDelay;
 
     const now = audioCtx.currentTime;
     const src = audioCtx.createBufferSource();
@@ -412,14 +542,17 @@ function playCough() {
 
     src.connect(bp);
     bp.connect(env);
-    env.connect(chimeDelay);
+    env.connect(out);
     src.start(now);
     src.stop(now + 0.15);
-    freeWhenDone(src, [src, bp, env]);
+    const cleanup = [src, bp, env];
+    if (dest) cleanup.push(dest);
+    freeWhenDone(src, cleanup);
 }
 
-function playChime() {
+function playChime(dest) {
     if (!isTextureReady()) return;
+    const out = dest || chimeDelay;
 
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
@@ -433,10 +566,12 @@ function playChime() {
     env.gain.exponentialRampToValueAtTime(0.0001, now + 2);
 
     osc.connect(env);
-    env.connect(chimeDelay);
+    env.connect(out);
     osc.start(now);
     osc.stop(now + 2.05);
-    freeWhenDone(osc, [osc, env]);
+    const cleanup = [osc, env];
+    if (dest) cleanup.push(dest);
+    freeWhenDone(osc, cleanup);
 }
 
 // ---------- Layer 5: Distant Noir Radio ----------
@@ -467,8 +602,12 @@ function startNoirRadio() {
     noirFilter.frequency.value = 1200;
     noirFilter.Q.value = 1;
 
+    noirPanner = audioCtx.createStereoPanner();
+    noirPanner.pan.value = NOIR_PAN;
+
     noirGain.connect(noirFilter);
-    noirFilter.connect(ambientGain);
+    noirFilter.connect(noirPanner);
+    noirPanner.connect(ambientGain);
 
     // Tape warble: a slow LFO nudges the detune of the bass/vibe oscillators
     // so the notes drift slightly in and out of tune.
@@ -623,16 +762,22 @@ function playVinylCrackle() {
     const src = audioCtx.createBufferSource();
     src.buffer = createWhiteNoiseBuffer(0.1);
 
+    // Roll off the top end so the ticks read as warm dust, not bright static.
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = CRACKLE_LOWPASS_HZ;
+
     const env = audioCtx.createGain();
-    env.gain.setValueAtTime(0.2, now);
+    env.gain.setValueAtTime(CRACKLE_PEAK, now);
     env.gain.exponentialRampToValueAtTime(0.0001, now + 0.01);
 
-    src.connect(env);
+    src.connect(lp);
+    lp.connect(env);
     env.connect(noirGain);
 
     src.start(now);
     src.stop(now + 0.1);
-    freeWhenDone(src, [src, env]);
+    freeWhenDone(src, [src, lp, env]);
 }
 
 function scheduleNoirSequence() {
@@ -708,20 +853,25 @@ function stopAmbient() {
 
 function collectAmbientNodes() {
     return {
-        sources: [roomSource, windSource, windLfo, droneOsc1, droneOsc2, droneLfo, noirWarbleLfo],
-        others: [roomFilter, roomGain, windFilter, windGain, windLfoScale,
+        sources: [roomSource, windSource, windLfo, windPanLfo, droneOsc1, droneOsc2,
+                  droneLfo, noirWarbleLfo, focusOscL, focusOscR],
+        others: [roomFilter, roomGain, roomPanner,
+                 windFilter, windGain, windLfoScale, windPanner, windPanDepth,
                  droneFilter, droneGain, droneLfoScale, chimeDelay, chimeFeedback,
-                 noirGain, noirFilter, noirWarbleDepth]
+                 noirGain, noirFilter, noirPanner, noirWarbleDepth,
+                 focusGain, focusPanL, focusPanR]
     };
 }
 
 function clearAmbientRefs() {
-    roomSource = roomFilter = roomGain = null;
+    roomSource = roomFilter = roomGain = roomPanner = null;
     windSource = windFilter = windGain = windLfo = windLfoScale = null;
+    windPanner = windPanLfo = windPanDepth = null;
     droneOsc1 = droneOsc2 = droneFilter = droneGain = droneLfo = droneLfoScale = null;
     chimeDelay = chimeFeedback = null;
-    noirGain = noirFilter = null;
+    noirGain = noirFilter = noirPanner = null;
     noirWarbleLfo = noirWarbleDepth = null;
+    focusOscL = focusOscR = focusGain = focusPanL = focusPanR = null;
 }
 
 function teardownAmbientNodes(nodes) {
